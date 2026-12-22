@@ -47,6 +47,35 @@ Object.assign(CHARMS, {
   acorn: { n: 'Sour Acorn', c: 1, d: 'Being struck charges your art.', hurt: () => gain(16) },
   key: { n: 'Winding Key', c: 3, dmg: 1.12, spd: 1.08, d: 'Fits your back. Nobody will tell you how they know.' },
 });
+Object.assign(CHARMS, {
+  lampc: { n: 'Lamp Without a Bearer', c: 1, artGain: 1.3, d: 'Arts charge 30% faster. Something is walking just ahead of you.' },
+  butter: { n: 'Bog Butter', c: 1, healAmt: 1.2, hp: 10, d: '+10 health. Flasks heal 20% more. Do not ask how old.' },
+  bead: { n: 'Barrow Bead', c: 2, parryT: 1.25, taken: .94, d: 'A slightly longer parry, and 6% less harm.' },
+  mist: { n: 'Jar of Mist', c: 1, d: 'Rolling through a blow slows everyone near.', dodge: () => near(260).forEach(b => afflict(b, { frost: 60 })) },
+  thread: { n: 'Queen’s Thread', c: 2, sta: 30, d: '+30 stamina. It never quite runs out.' },
+  mothball: { n: 'Mothball', c: 1, status: 1.15, hp: 15, d: '+15 health. Wounds you leave get worse 15% faster.' },
+  needlec: { n: 'Heirloom Needle', c: 2, crit: 1.55, d: 'Critical hits deal 55% more. Goes in small.' },
+  knotc: { n: 'Granny Knot', c: 1, parry: () => { S.p.sta = S.p.maxSta; }, d: 'A parry gives back all your stamina.' },
+  cup: { n: 'Cup Coral', c: 1, d: 'Kills fill your art and heal 3.', kill: () => { gain(7); heal(3); } },
+  rim: { n: 'Rim of a Small Bell', c: 1, d: 'Parries slow whoever tried it.', parry: b => b && afflict(b, { frost: 140 }) },
+  swell: { n: 'Puffer Spine', c: 2, d: 'Being struck throws spines a long way.', hurt: () => { for (let i = 0; i < 8; i++) { const a = i * TAU / 8; mineShot(S.p, { kind: 'feather', x: S.p.x, y: S.p.y - 40, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, dmg: 14 * power(), l: .6 }); } } },
+  oyster: { n: 'Patient Oyster', c: 3, dmg: 1.12, hp: 30, d: '+30 health and 12% more damage. It only wanted time.' },
+  baton: { n: 'Conductor’s Baton', c: 2, fin: () => gain(6), d: 'Finishers fill your art a little.' },
+  glove: { n: 'Opera Glove', c: 1, crit: 1.22, d: 'Critical hits deal 22% more, with manners.' },
+  sandbag: { n: 'Counterweight', c: 2, poi: 1.45, spd: .96, d: 'Break stances 45% faster. You weigh what a hero weighs.' },
+  trap: { n: 'Trapdoor Hinge', c: 1, rollCost: .55, d: 'Rolls cost nearly half as much.' },
+  rouge: { n: 'Stage Rouge', c: 2, d: 'Below half health you deal 22% more. The show goes on.', mul: () => S.p.hp < S.p.maxHp / 2 ? 1.22 : 1 },
+  steam: { n: 'Steam Whistle', c: 1, healSpd: 1.3, d: 'Drink faster, and everyone near steps back.', heal: () => near(170).forEach(b => hurtFoe(b, 6 * power(), 14, S.p.x, b.y - 50, false)) },
+  clinker: { n: 'Clinker', c: 1, on: { burn: .35 }, d: 'Your blows leave a little heat behind.' },
+  tick: { n: 'Half a Second', c: 2, d: 'The first blow after a roll deals 40% more.', roll: () => { S.p.tick = S.time + 1.1; }, mul: () => S.p.tick > S.time ? 1.4 : 1 },
+  stub: { n: 'Cloakroom Stub', c: 0, sta: 8, d: '+8 stamina. No. 41. Nobody has come for it.' },
+  compass: { n: 'Dry Compass', c: 1, salt: 1.2, spd: 1.05, d: 'Points at the sea, which is to say, anywhere but here. 20% more salt.' },
+  lens: { n: 'Burning Lens', c: 2, d: 'Charged and heavy blows hit 24% harder.', heavy: 1.24 },
+  gourd: { n: 'Empty Gourd', c: 3, flask: 1, hp: 15, d: 'One more flask, and +15 health. She would want it used.' },
+  wafer: { n: 'Salt Wafer', c: 1, taken: .9, healAmt: .9, d: 'Take 10% less. Flasks heal 10% less. It evens out, says the chapel.' },
+  oasis: { n: 'Date Stone', c: 1, d: 'Slowly heals, always, but very slowly.', tick: dt => heal(dt * .35, true) },
+});
+ARTS.sandbags = { n: 'Mind Your Heads', d: 'Something heavy is let go above everyone.', seq: [{ d: .4, p: p0.cast, k: 16, inv: 1, snd: 'lift' }, { d: .4, p: p0.smash, k: 30, inv: 1, fn: e => { const L = near(620); for (let i = 0; i < 6; i++) { const b = L[i % Math.max(1, L.length)]; mineShot(e, { kind: 'pot', x: (b ? b.x : e.x + e.face * 150) + rnd(-30, 30), y: e.y - 420 - i * 70, fy: e.y + 400, vx: 0, vy: 260, dmg: 20 * artP(), poi: 16, r: 30, l: 3 }); } } }] };
 const S_ = (d, p, fn, o = {}) => ({ d, p: p0[p], k: 20, inv: 1, fn, ...o });
 Object.assign(ARTS, {
   encore: { n: 'Encore', d: 'Three rounds of fireworks, aimed at whoever is nearest.', seq: [S_(.3, 'cast', 0, { snd: 'crackle' }), ...[0, 1, 2].map(() => S_(.2, 'high', e => { const b = foe(), x = b ? b.x : e.x + e.face * 260; for (let i = -1; i < 2; i++) mineShot(e, { kind: 'pot', x: e.x, y: e.y - 90, fy: e.y + 400, vx: (x - e.x) * 1.1 + i * 110, vy: -480, dmg: 13 * artP(), poi: 8, r: 26, l: 3 }); }))] },

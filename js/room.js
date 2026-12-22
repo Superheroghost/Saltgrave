@@ -32,6 +32,7 @@ function buildRoom(id) {
   const place = s => { const [, head, el, a, b] = s.match(/^([\w:]+?)(\*?)@([\d.]+)(?:,(-?[\d.]+))?$/) || (() => { throw Error(id + ': cannot read "' + s + '"'); })(); return { head: head.split(':'), el: !!el, a: +a, x: +a * T + 20, y: hy(b === undefined ? groundAt(+a) : +b) }; };
   R.foes = list(d.e).map((s, i) => { const q = place(s); return { id: q.head[0], x: q.x, y: q.y, elite: q.el, key: id + ':' + i }; });
   for (const s of list(d.o)) { const q = place(s), k = q.head[0], v = q.head.slice(1); if (k === 'bench') continue; if (k === 'cat') R.objs.push({ k: 'item', x: q.x, y: q.y, v: ['cat'], f: 'cat:' + id }); else R.objs.push({ k: k === 'bell' ? 'statue' : k, x: q.x, y: q.y, v, f: k === 'item' ? `it:${id}:${q.a}` : '' }); }
+  const HANGS = new Set(['washing', 'webs', 'chandelier', 'spot', 'curtain', 'chain', 'cage', 'hang', 'vine', 'festoon', 'net', 'banner']); for (const o of R.objs) if (HANGS.has(o.k)) { let low = -1e9; for (const s of R.solids) if (s.roof && o.x > s.x && o.x < s.x + s.w) low = Math.max(low, s.y + s.h); o.up = 1; if (o.y < low + 4) o.y = low + 4; } // nothing hangs from inside a ceiling
   if (id === 'warren2') for (const p of R.planks.slice(0, 3)) { p.flag = 'sluice'; p.y0 = p.y; } // rafts on the sluice
   return R;
 }
