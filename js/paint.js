@@ -1,7 +1,7 @@
 'use strict';
 // How the world is painted. Each room is drawn once into tiles: ground with real material in it, ledges that
 // are held up by something, and buildings behind the action. Fog, bloom, colour and grain go on top each frame.
-const TILE = 800, U = 20; // tile size and grid cell, in world pixels
+const TILE = 400, U = 20; // tile size and grid cell, in world pixels
 const has2 = (k, ...a) => a.includes(k);
 const SOFT = new Set(['grass', 'rose', 'moss', 'heath', 'leaf', 'coral']);
 const MAT = { stone: 'block', brick: 'brick', marble: 'slab', plank: 'board', velvet: 'panel', book: 'spine', crystal: 'facet', glass: 'facet', snow: 'strata', sand: 'strata', grass: 'soil', rose: 'soil', heath: 'soil', leaf: 'soil', moss: 'soil', bone: 'fossil', abyss: 'fossil', gear: 'plate', coral: 'reef', thread: 'weave', slate: 'slate' };
@@ -143,19 +143,21 @@ function paintRoom(R) {
 }
 
 /* ---------- tiles: canvases are reused, never left for the garbage collector ---------- */
-const spare = []; let lastArt = null;
+const spare = []; let lastArt = null, ahead = 0;
 function freeTiles(A) { for (const c of A.tiles.values()) if (c) spare.push(c); A.tiles.clear(); }
 function tileOf(R, L, i, j) {
   const A = R.art, key = L + i + ',' + j; let t = A.tiles.get(key); if (t !== undefined) { A.tiles.delete(key); A.tiles.set(key, t); return t; }
   const x0 = i * TILE, y0 = j * TILE, x1 = x0 + TILE, y1 = y0 + TILE, L2 = A[L].filter(q => q[2] > x0 && q[0] < x1 && q[3] > y0 && q[1] < y1); if (!L2.length) { A.tiles.set(key, null); return null; }
   const s = A.k, c = spare.pop() || document.createElement('canvas'), n = Math.ceil((TILE + 2) * s), h = c.getContext('2d'); if (c.width !== n) c.width = c.height = n; else { h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, n, n); } h.scale(s, s); h.translate(-x0, -y0); for (const q of L2) { h.save(); q[4](h, x0, y0, x1, y1); h.restore(); }
-  A.tiles.set(key, c); if (A.tiles.size > 90) { const k = A.tiles.keys().next().value, o = A.tiles.get(k); if (o) spare.push(o); A.tiles.delete(k); } return c;
+  A.tiles.set(key, c); if (A.tiles.size > 190) { const k = A.tiles.keys().next().value, o = A.tiles.get(k); if (o) spare.push(o); A.tiles.delete(k); } return c;
 }
 function drawTiles(R, L) {
   const A = R.art, s = Math.min(2, view.k * 1.06); if (Math.abs(A.k - s) > .01) { A.k = s; freeTiles(A); }
   const hw = view.w / 2 / cam.z, i0 = Math.floor((cam.x - hw) / TILE), i1 = Math.floor((cam.x + hw) / TILE), yT = cam.y - cam.p / cam.z, j0 = Math.floor(yT / TILE), j1 = Math.floor((yT + 720 / cam.z) / TILE);
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const t = tileOf(R, L, i, j); if (t) g.drawImage(t, i * TILE, j * TILE, TILE + 2, TILE + 2); }
-  for (const [i, j] of [[i1 + 1, j0], [i0 - 1, j0], [i1 + 1, j1], [i0 - 1, j1], [i0, j1 + 1], [i0, j0 - 1]]) if (!A.tiles.has(L + i + ',' + j)) { tileOf(R, L, i, j); break; } // one ahead of the camera each frame
+if (L === 'M') ahead = 0; if (ahead) return; const d = cam.x - (A.cx ?? cam.x) < -.5 ? -1 : 1; if (L === 'F') A.cx = cam.x; // one more a frame, ahead of the camera, so walking never waits for paint
+  for (let r = 1; r < 5; r++) for (const i of d > 0 ? [i1 + r, r < 2 ? i0 - r : i1 + r] : [i0 - r, r < 2 ? i1 + r : i0 - r]) for (let j = j0 - 1; j <= j1 + 1; j++) if (!A.tiles.has(L + i + ',' + j)) { if (tileOf(R, L, i, j)) { ahead = 1; return; } }
+  for (let i = i0; i <= i1; i++) for (const j of [j1 + 1, j0 - 1, j1 + 2, j0 - 2]) if (!A.tiles.has(L + i + ',' + j)) { if (tileOf(R, L, i, j)) { ahead = 1; return; } }
 }
 function drawMover(R, s, L, t) { // lifts, carriages, springs and ledges about to go
   const { x, y, w } = s, A = css(PAL.acc), B = css(PAL.bone), M2 = css(mix(PAL.land, PAL.mid, .5)), r = R.d.r, H = css(mix(PAL.land, PAL.sun, .6));

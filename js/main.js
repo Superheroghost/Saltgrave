@@ -9,7 +9,7 @@ let SV = NEW(), SET = { vol: .8, mvol: .8, shake: 1, binds: {}, ends: [] }, FILE
 const clean = o => { // accept only what this version knows, so an old or edited file cannot break the game
   if (!o || typeof o !== 'object') return null; const n = NEW(); for (const k in n) if (typeof o[k] === typeof n[k] && o[k] !== null && Array.isArray(o[k]) === Array.isArray(n[k]) || (n[k] === null && o[k] !== undefined)) n[k] = o[k]; n.st = { ...NEW().st, ...o.st }; for (const k in n.st) n.st[k] = clamp(+n.st[k] || 0, 0, 60);
   n.weps = Object.fromEntries(Object.entries(n.weps).filter(([k]) => WEAPONS[k]).map(([k, v]) => [k, clamp(+v || 0, 0, 8)])); n.weps.grave ??= 0; if (!(n.wep in n.weps)) n.wep = 'grave'; n.charms = [...new Set(n.charms)].filter(k => CHARMS[k]); n.worn = [...new Set(n.worn)].filter(k => n.charms.includes(k)); n.arts = [...new Set(n.arts)].filter(k => ARTS[k]); if (!ARTS[n.art]) n.art = n.arts[0] || 'tide'; n.bag = Object.fromEntries(Object.entries(n.bag).filter(([k]) => USE[k]).map(([k, v]) => [k, +v || 0])); if (!USE[n.quick]) n.quick = null;
-  if (!ROOMS[n.room]) n.room = 'shore0'; if (n.lamp && !ROOMS[n.lamp]) n.lamp = null; if (n.wake && !ROOMS[n.wake.room]) n.wake = null; for (const k of ['salt', 'ore', 'hearts', 'flasks', 'brew', 'seeds', 'notch', 'time', 'ng']) n[k] = Math.max(0, +n[k] || 0); return n;
+  if (!ROOMS[n.room]) n.room = 'shore0'; { const has0 = k => /\blamp@/.test(ROOMS[k]?.o || ''), was = ROOMS[n.lamp]; for (const k in n.lit || {}) if (!has0(k)) delete n.lit[k]; if (n.lamp && !has0(n.lamp)) n.lamp = was && Object.keys(n.lit || {}).sort((a, b) => Math.hypot(ROOMS[a].m[0] - was.m[0], ROOMS[a].m[1] - was.m[1]) - Math.hypot(ROOMS[b].m[0] - was.m[0], ROOMS[b].m[1] - was.m[1]))[0] || null; } /* a lamp may have moved since the file was made */ if (n.wake && !ROOMS[n.wake.room]) n.wake = null; for (const k of ['salt', 'ore', 'hearts', 'flasks', 'brew', 'seeds', 'notch', 'time', 'ng']) n[k] = Math.max(0, +n[k] || 0); return n;
 };
 function readFile(o) { FILE = { slots: [0, 1, 2].map(i => clean(o?.slots?.[i])) }; if (o?.set) { const q = o.set; SET = { ...SET, vol: +q.vol >= 0 ? +q.vol : .8, mvol: +q.mvol >= 0 ? +q.mvol : .8, shake: +q.shake >= 0 ? +q.shake : 1, binds: typeof q.binds === 'object' && q.binds || {}, ends: Array.isArray(q.ends) ? q.ends.filter(e => ENDINGS[e]) : [] }; } bindKeys(SET.binds); audio.vol = SET.vol; audio.mvol = SET.mvol; }
 try { readFile(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* storage may be blocked or damaged */ }
@@ -27,7 +27,7 @@ const mmss = t => `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).pad
 function setMode(m) { S.mode = m; S.modeT = 0; document.body.dataset.mode = m; }
 
 /* ---------- gifts ---------- */
-const NAMES = { ore: n => [`${n > 1 ? n + ' whet shards' : 'Whet shard'}`, 'Hale can use this'], heart: () => ['Brine heart', '+10 health'], seed: () => ['An ugly seed', 'Nettle was asking'], notch: () => ['Charm notch', 'Wear one more'], salt: n => [`${n} salt`, ''] };
+const NAMES = { ore: n => [`${n > 1 ? n + ' whet shards' : 'Whet shard'}`, 'Hale can use this'], heart: () => ['Brine heart', `+${heartHp(SV.hearts) - heartHp(SV.hearts - 1)} health`], seed: () => ['An ugly seed', 'Nettle was asking'], notch: () => ['Charm notch', 'Wear one more'], salt: n => [`${n} salt`, ''] };
 function getSalt(n) { SV.salt += Math.round(n * stat('salt')); S.saltT = 1.4; }
 const getOre = n => give('ore', n);
 function give(k, a, n = 1, quiet) {
@@ -70,7 +70,7 @@ function killBoss(b) {
 }
 function afterWin() { // what the fight leaves behind
   const k = S.room.d.arena, L = LORDS[k]; SV.slainB[k] = 1; S.dark = S.gale = 0; getSalt(L.salt * (1 + .5 * SV.ng)); for (const c of L.give ? [L.give] : []) give(...c); if (L.art && !SV.arts.includes(L.art)) SV.arts.push(L.art); S.boss = null; S.bosses = []; S.foes = []; setMode('play'); checkFeats(); store();
-  const R = []; if (L.pow && !SV.pow[L.pow]) { SV.pow[L.pow] = 1; R.push(['power', POWERS[L.pow].n, POWERS[L.pow].d]); } if (L.seal) R.push(['seal', 'A seal of the Court', `${Object.keys(LORDS).filter(q => LORDS[q].seal && beat(q)).length} found. Four open the doors.`]); const [t, id] = L.give; R.push([t, t === 'wep' ? WEAPONS[id].n : CHARMS[id].n, t === 'wep' ? WEAPONS[id].d : CHARMS[id].d]); if (L.art) R.push(['art', ARTS[L.art].n, ARTS[L.art].d]); S.got = null; store();
+  const R = []; if (L.pow && !SV.pow[L.pow]) { SV.pow[L.pow] = 1; R.push(['power', POWERS[L.pow].n, POWERS[L.pow].d]); } if (L.seal) R.push(['seal', 'A seal of the Court', `${Object.keys(LORDS).filter(q => LORDS[q].seal && beat(q)).length} found. Four open the doors.`]); const [t, id] = L.give; R.push([t, t === 'wep' ? WEAPONS[id].n : CHARMS[id].n, t === 'wep' ? WEAPONS[id].d : CHARMS[id].d, id]); if (L.art) R.push(['art', ARTS[L.art].n, ARTS[L.art].d, L.art]); S.got = null; store();
   if (k === 'morrow') UI.ending1(); else if (k === 'moon') UI.ending2(); else UI.spoils(R);
 }
 function interact(o) {
@@ -121,6 +121,7 @@ function tickTitle(dt) { S.titleT = (S.titleT || 0) + dt; const L = ['shore', 'm
 
 /* ---------- drawing ---------- */
 function render() {
+  if (S.scene) return endScene();
   const reg = S.room.d.r, [a, b] = REGIONS[reg].pal; PAL = {}; for (const k in a) PAL[k] = S.pk < .01 || !b[k] ? a[k] : mix(a[k], b[k], S.pk); S.pal = PAL;
   g.setTransform(view.k, 0, 0, view.k, 0, 0); g.globalAlpha = 1; drawShore(reg, S.time); drawWeather(S.time, 0);
   if (S.mode === 'title') { fog(.4, .3, 440); reflect(() => drawPlayer()); layer(1, () => { drawRipples(S.time); drawPlayer(); drawFx(); }); drawWeather(S.time, 1); vignette(); finish(); fade(); return; }

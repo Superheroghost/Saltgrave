@@ -13,10 +13,11 @@ const PL = {
 };
 function parrySeq() { return [{ d: .19 * stat('parryT'), p: p0.guard, k: 60, parry: 1, snd: 'cast', vol: .35 }, { d: .26, p: p0.guard, k: 14 }]; }
 
+const heartHp = n => Math.min(n, 8) * 10 + clamp(n - 8, 0, 12) * 5 + Math.max(0, n - 20) * 3; // the first few matter most
 function makePlayer(x = 420, y = FLOOR) {
   restat(); const st = S.run === 'story' ? SV.st : { vigor: 0, grit: 0, edge: 0, tide: 0 };
   const p = { rig: { H: 90, wl: 62 }, x, y, vx: 0, vy: 0, face: 1, pose: { ...p0.idle }, trail: [], state: 'free', ph: 0, inv: 0, delay: 0, art: 0, combo: 0, charge: 0, seq: null, st: 0, stepT: 0, ground: true, jumps: 0, dashes: 0, coyote: 0, streak: 0, safe: { x, y } };
-  p.maxHp = Math.round((100 + st.vigor * 9 + stat('hp') + (S.run === 'story' ? SV.hearts * 10 : S.boon?.hp || 0)) * stat('hpX')); p.hp = p.shown = p.maxHp;
+  p.maxHp = Math.round((100 + st.vigor * 9 + stat('hp') + (S.run === 'story' ? heartHp(SV.hearts) : S.boon?.hp || 0)) * stat('hpX')); p.hp = p.shown = p.maxHp;
   p.sta = p.maxSta = 100 + st.grit * 4 + stat('sta'); p.maxFl = (S.run === 'story' ? SV.flasks : 3) + stat('flask'); p.flasks = p.maxFl; p.coin = has('coin');
   p.scarf = [new Rope(9, 9, 420, .955), new Rope(8, 8, 500, .95)]; p.coat = [new Rope(5, 9, 900, .93), new Rope(5, 10, 900, .93), new Rope(5, 9, 900, .93)];
   return p;
