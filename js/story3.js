@@ -82,7 +82,7 @@ Object.assign(TALK, {
     [() => 1, ['Name of vessel? ...No vessel. Cargo? ...Salt. A great deal of salt. Everyone declares salt.', 'I’m only acting. The harbourmaster stepped out to meet a ship. I said I’d mind the book.', 'Sign here. And the time. No, leave the date, dear, I’ve stopped doing the date.']],
     [() => beat('pharos'), ['The light went out, up on the point. Forty years it’s been the first thing I wrote every night.', 'I sat with the pen. Then I wrote: “Dark. Stars.” I’d never put stars before.']],
     [() => beat('morrow'), ['There’s water in the harbour. Did you do that?', 'It came in about four, quite quietly. I had to run and find the date.', 'ARRIVALS: one tide. Look. Look at that. I’ve pressed so hard I’ve gone through to Thursday.']]] },
-  alder: { n: 'Alder', role: 'Fisherman, in principle', look: { head: 'reed', robe: 1, hold: 'spear' }, t: [
+  alder: { n: 'Alder', role: 'Fisherman, in principle', look: { head: 'wide', robe: 1, hold: 'spear' }, t: [
     [() => 1, ['Shh. Eleven years I’ve nearly had this one.', 'There’s no hook on it. I took the hook off the second year. It seemed to be going somewhere, the friendship.', 'If you see a tall lady in white standing very still, go round. That’s not a bird, that’s a decision.']],
     [() => beat('heron'), ['It’s gone quiet over there. She used to shift her foot, about noon. You could set your day by it.', 'I said something for her. It was mostly about fish. She’d have stood through it.']],
     [() => beat('morrow'), ['Water’s up. He’s gone, my one. Straight out past the reeds, didn’t look back.', 'No, no, I’m glad. I’m — give me a minute. I’m glad.', 'I might go in and see who’s left at the house.']]] },
@@ -97,7 +97,7 @@ Object.assign(TALK, {
     [() => 1, ['Sit down before you fall down. When did you last eat? ...That’s not an answer, that’s a century.', 'My sister gave them her hair for the first candle. Then they came back about the rest of her, and she went, because they’d asked nicely. Then they came for me, and I said I had soup on.', 'It’s been on since. They won’t fetch you if you’ve something on the stove. It’s the one rule everybody keeps.']],
     [() => beat('tallow'), ['So she’s out. She was such a warm little girl. In the winter you could have her in the bed instead of a brick.', 'No, you did right. Blow on it, it’s hot. You did right.']],
     [() => beat('tallow') && lords() >= 20, ['I turned the stove off yesterday. Nobody came.', 'I went and stood in the doorway in the dark, like a girl. I’d forgotten it did that. I’d forgotten it just gets dark, and then you go to bed.']]] },
-  jonah: { n: 'Jonah', role: 'Resident', look: { head: 'hood', robe: 1, hold: 'lantern' }, t: [
+  jonah: { n: 'Jonah', role: 'Resident', look: { head: 'hood', robe: 1, hold: 'lamp' }, t: [
     [() => 1, ['Come in, come in, wipe your feet, she’s ticklish.', 'You’ll have heard I was swallowed. I was not. It was raining, and she opened her mouth, and it was an invitation.', 'She was going home. She’d carried something out of the deep, right behind the heart, very careful. She only stopped here to let it off.']],
     [() => lords() >= 24, ['Little handprints, yes, on the door of the heart. About so high.', 'I used to hear it walking up and down. Then one night the door was open, and there were wet footprints all the way to the beach, and up it, and into the town.', 'I’ve always wondered who that was. You’ve a familiar sort of a limp.']]] },
 });
