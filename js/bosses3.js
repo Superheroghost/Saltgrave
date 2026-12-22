@@ -195,5 +195,5 @@ Object.assign(LORDS, {
   polyp: { t: 6, salt: 5400, give: ['wep', 'trident'] }, nurse: { m: 1.12, h: 0.9, t: 6, salt: 5600, give: ['charm', 'nurse'] }, bellcrab: { m: 1.18, h: 1, t: 7, salt: 6600, art: 'shell', give: ['charm', 'saint'] },
   diva: { t: 7, salt: 7000, art: 'aria', give: ['charm', 'voice'] }, prompter: { m: 1.32, h: 1.3, t: 7, salt: 6600, give: ['wep', 'prompt'] }, dragon: { m: 1.32, h: 1.08, t: 7, salt: 7600, give: ['charm', 'dragon'] },
   regulator: { m: 1.12, h: 1, t: 7, salt: 7200, art: 'gears', give: ['wep', 'regulator'] }, boiler: { m: 1.25, h: 1, t: 7, salt: 7600, give: ['charm', 'boiler'] }, minute: { m: 1.15, h: 1.05, t: 8, salt: 8200, give: ['charm', 'minute'], with: ['hour'] },
-  mirage: { m: 1.4, h: 1.12, t: 8, salt: 8400, give: ['wep', 'caravan'] }, duneworm: { t: 8, salt: 9000, give: ['charm', 'thirst'] }, bleached: { m: 1.22, h: 1.08, t: 9, salt: 13000, art: 'noon', give: ['wep', 'sunblade'] },
+  mirage: { m: 1.4, h: 1.12, t: 8, salt: 8400, give: ['wep', 'caravan'] }, duneworm: { t: 8, salt: 9000, give: ['charm', 'thirst'] }, bleached: { m: 1.08, h: 1.02, t: 9, salt: 13000, art: 'noon', give: ['wep', 'sunblade'] },
 });
