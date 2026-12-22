@@ -1970,14 +1970,14 @@ Object.assign(BOSSES, {
 BOSSES.madame = { ...BOSSES.carillon, name: 'Madame Carillon', title: 'Who Leads', H: 198, near: 340, look: { head: 'veil', hold: 'umbrella', robe: 1, cape: 'b' }, atk: { ...BOSSES.carillon.atk, parasol: { r: [240, 1600], w: 2.4, seq: n => [{ d: .5, p: K.high, tr: 1, gl: 'w' }, { d: .3, p: K.cut, k: 26, fn: b => fan(b, n > 1 ? 5 : 3, .15, 720) }, R(.7, K.idle)] } } };
 BOSSES.right2 = { ...BOSSES.strings, name: 'The Right Hand', title: 'Which Did Not Know', look: { head: 'frown', hold: 'club', cape: 'b' }, near: 300 };
 Object.assign(LORDS, {
-  jubilee: { t: 4, salt: 3200, art: 'encore', give: ['charm', 'ticket'] }, sweep: { t: 4, salt: 3000, give: ['wep', 'broom'] }, carillon: { t: 5, salt: 3800, give: ['charm', 'waltz'], with: ['madame'] },
-  harvest: { t: 5, salt: 4400, give: ['wep', 'scythe'] }, windfall: { t: 5, salt: 4000, give: ['charm', 'cider'] }, wicker: { t: 6, salt: 5600, art: 'pyre', give: ['charm', 'wicker'] },
+  jubilee: { m: 1.2, h: 1.12, t: 4, salt: 3200, art: 'encore', give: ['charm', 'ticket'] }, sweep: { m: 0.92, h: 0.95, t: 4, salt: 3000, give: ['wep', 'broom'] }, carillon: { m: 0.84, h: 0.9, t: 5, salt: 3800, give: ['charm', 'waltz'], with: ['madame'] },
+  harvest: { m: 0.96, h: 1, t: 5, salt: 4400, give: ['wep', 'scythe'] }, windfall: { t: 5, salt: 4000, give: ['charm', 'cider'] }, wicker: { m: 0.93, h: 0.9, t: 6, salt: 5600, art: 'pyre', give: ['charm', 'wicker'] },
   shepherd: { t: 6, salt: 5200, art: 'flock', give: ['charm', 'crook'] }, barrow: { t: 6, salt: 5800, give: ['wep', 'barrow'] }, blackhare: { t: 6, salt: 5000, give: ['charm', 'hare'] },
-  spindle: { t: 6, salt: 5600, art: 'web', give: ['charm', 'silk'] }, tailor: { t: 6, salt: 5400, give: ['wep', 'tailor'] }, strings: { t: 7, salt: 6200, give: ['charm', 'strings'], with: ['right2'] },
-  polyp: { t: 6, salt: 5400, give: ['wep', 'trident'] }, nurse: { t: 6, salt: 5600, give: ['charm', 'nurse'] }, bellcrab: { t: 7, salt: 6600, art: 'shell', give: ['charm', 'saint'] },
-  diva: { t: 7, salt: 7000, art: 'aria', give: ['charm', 'voice'] }, prompter: { t: 7, salt: 6600, give: ['wep', 'prompt'] }, dragon: { t: 7, salt: 7600, give: ['charm', 'dragon'] },
-  regulator: { t: 7, salt: 7200, art: 'gears', give: ['wep', 'regulator'] }, boiler: { t: 7, salt: 7600, give: ['charm', 'boiler'] }, minute: { t: 8, salt: 8200, give: ['charm', 'minute'], with: ['hour'] },
-  mirage: { t: 8, salt: 8400, give: ['wep', 'caravan'] }, duneworm: { t: 8, salt: 9000, give: ['charm', 'thirst'] }, bleached: { t: 9, salt: 13000, art: 'noon', give: ['wep', 'sunblade'] },
+  spindle: { t: 6, salt: 5600, art: 'web', give: ['charm', 'silk'] }, tailor: { m: 1.25, h: 1.1, t: 6, salt: 5400, give: ['wep', 'tailor'] }, strings: { m: 0.84, h: 0.88, t: 7, salt: 6200, give: ['charm', 'strings'], with: ['right2'] },
+  polyp: { t: 6, salt: 5400, give: ['wep', 'trident'] }, nurse: { m: 1.12, h: 0.9, t: 6, salt: 5600, give: ['charm', 'nurse'] }, bellcrab: { m: 1.18, h: 1, t: 7, salt: 6600, art: 'shell', give: ['charm', 'saint'] },
+  diva: { t: 7, salt: 7000, art: 'aria', give: ['charm', 'voice'] }, prompter: { m: 1.32, h: 1.3, t: 7, salt: 6600, give: ['wep', 'prompt'] }, dragon: { m: 1.32, h: 1.08, t: 7, salt: 7600, give: ['charm', 'dragon'] },
+  regulator: { m: 1.12, h: 1, t: 7, salt: 7200, art: 'gears', give: ['wep', 'regulator'] }, boiler: { m: 1.25, h: 1, t: 7, salt: 7600, give: ['charm', 'boiler'] }, minute: { m: 1.15, h: 1.05, t: 8, salt: 8200, give: ['charm', 'minute'], with: ['hour'] },
+  mirage: { m: 1.4, h: 1.12, t: 8, salt: 8400, give: ['wep', 'caravan'] }, duneworm: { t: 8, salt: 9000, give: ['charm', 'thirst'] }, bleached: { m: 1.22, h: 1.08, t: 9, salt: 13000, art: 'noon', give: ['wep', 'sunblade'] },
 });
 </script>
 <script>
@@ -3030,18 +3030,20 @@ function paintRoom(R) {
   /* shapes nearer than the skyline, further than the ground */
   const par = new Path2D(), PW = R.w * .82 + 2400; if (kit) for (let x = -1200; x < PW; x += rr(230, 520)) { const h = rr(300, 760); kit(par, r, x, 40, h); if (R.reg.cave || R.reg.deepsea) { const w = rr(120, 340), l = rr(120, 420), X = x + rr(0, 200), T0 = -(R.bot - R.top) * .85 - 120; par.moveTo(X, T0 - 700); par.lineTo(X + w, T0 - 700); par.lineTo(X + w * .8, T0 + l * .4); par.lineTo(X + w * .5, T0 + l); par.lineTo(X + w * .24, T0 + l * .5); par.closePath(); } }
   par.rect(-3000, 38, PW + 6000, 3000);
-  R.art = { M, F, wall, par, tiles: new Map(), k: 0 }; R.ceil = up;
+  if (lastArt) freeTiles(lastArt); lastArt = R.art = { M, F, wall, par, tiles: new Map(), k: 0 }; R.ceil = up;
 }
 
-/* ---------- tiles ---------- */
+/* ---------- tiles: canvases are reused, never left for the garbage collector ---------- */
+const spare = []; let lastArt = null;
+function freeTiles(A) { for (const c of A.tiles.values()) if (c) spare.push(c); A.tiles.clear(); }
 function tileOf(R, L, i, j) {
   const A = R.art, key = L + i + ',' + j; let t = A.tiles.get(key); if (t !== undefined) { A.tiles.delete(key); A.tiles.set(key, t); return t; }
   const x0 = i * TILE, y0 = j * TILE, x1 = x0 + TILE, y1 = y0 + TILE, L2 = A[L].filter(q => q[2] > x0 && q[0] < x1 && q[3] > y0 && q[1] < y1); if (!L2.length) { A.tiles.set(key, null); return null; }
-  const s = A.k, c = document.createElement('canvas'); c.width = c.height = Math.ceil((TILE + 2) * s); const h = c.getContext('2d'); h.scale(s, s); h.translate(-x0, -y0); for (const q of L2) { h.save(); q[4](h, x0, y0, x1, y1); h.restore(); }
-  A.tiles.set(key, c); if (A.tiles.size > 90) A.tiles.delete(A.tiles.keys().next().value); return c;
+  const s = A.k, c = spare.pop() || document.createElement('canvas'), n = Math.ceil((TILE + 2) * s), h = c.getContext('2d'); if (c.width !== n) c.width = c.height = n; else { h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, n, n); } h.scale(s, s); h.translate(-x0, -y0); for (const q of L2) { h.save(); q[4](h, x0, y0, x1, y1); h.restore(); }
+  A.tiles.set(key, c); if (A.tiles.size > 90) { const k = A.tiles.keys().next().value, o = A.tiles.get(k); if (o) spare.push(o); A.tiles.delete(k); } return c;
 }
 function drawTiles(R, L) {
-  const A = R.art, s = Math.min(2, view.k * 1.06); if (Math.abs(A.k - s) > .01) { A.k = s; A.tiles.clear(); }
+  const A = R.art, s = Math.min(2, view.k * 1.06); if (Math.abs(A.k - s) > .01) { A.k = s; freeTiles(A); }
   const hw = view.w / 2 / cam.z, i0 = Math.floor((cam.x - hw) / TILE), i1 = Math.floor((cam.x + hw) / TILE), yT = cam.y - cam.p / cam.z, j0 = Math.floor(yT / TILE), j1 = Math.floor((yT + 720 / cam.z) / TILE);
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const t = tileOf(R, L, i, j); if (t) g.drawImage(t, i * TILE, j * TILE, TILE + 2, TILE + 2); }
   for (const [i, j] of [[i1 + 1, j0], [i0 - 1, j0], [i1 + 1, j1], [i0 - 1, j1], [i0, j1 + 1], [i0, j0 - 1]]) if (!A.tiles.has(L + i + ',' + j)) { tileOf(R, L, i, j); break; } // one ahead of the camera each frame

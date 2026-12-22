@@ -188,12 +188,12 @@ Object.assign(BOSSES, {
 BOSSES.madame = { ...BOSSES.carillon, name: 'Madame Carillon', title: 'Who Leads', H: 198, near: 340, look: { head: 'veil', hold: 'umbrella', robe: 1, cape: 'b' }, atk: { ...BOSSES.carillon.atk, parasol: { r: [240, 1600], w: 2.4, seq: n => [{ d: .5, p: K.high, tr: 1, gl: 'w' }, { d: .3, p: K.cut, k: 26, fn: b => fan(b, n > 1 ? 5 : 3, .15, 720) }, R(.7, K.idle)] } } };
 BOSSES.right2 = { ...BOSSES.strings, name: 'The Right Hand', title: 'Which Did Not Know', look: { head: 'frown', hold: 'club', cape: 'b' }, near: 300 };
 Object.assign(LORDS, {
-  jubilee: { t: 4, salt: 3200, art: 'encore', give: ['charm', 'ticket'] }, sweep: { t: 4, salt: 3000, give: ['wep', 'broom'] }, carillon: { t: 5, salt: 3800, give: ['charm', 'waltz'], with: ['madame'] },
-  harvest: { t: 5, salt: 4400, give: ['wep', 'scythe'] }, windfall: { t: 5, salt: 4000, give: ['charm', 'cider'] }, wicker: { t: 6, salt: 5600, art: 'pyre', give: ['charm', 'wicker'] },
+  jubilee: { m: 1.2, h: 1.12, t: 4, salt: 3200, art: 'encore', give: ['charm', 'ticket'] }, sweep: { m: 0.92, h: 0.95, t: 4, salt: 3000, give: ['wep', 'broom'] }, carillon: { m: 0.84, h: 0.9, t: 5, salt: 3800, give: ['charm', 'waltz'], with: ['madame'] },
+  harvest: { m: 0.92, h: 0.97, t: 5, salt: 4400, give: ['wep', 'scythe'] }, windfall: { t: 5, salt: 4000, give: ['charm', 'cider'] }, wicker: { m: 0.93, h: 0.9, t: 6, salt: 5600, art: 'pyre', give: ['charm', 'wicker'] },
   shepherd: { t: 6, salt: 5200, art: 'flock', give: ['charm', 'crook'] }, barrow: { t: 6, salt: 5800, give: ['wep', 'barrow'] }, blackhare: { t: 6, salt: 5000, give: ['charm', 'hare'] },
-  spindle: { t: 6, salt: 5600, art: 'web', give: ['charm', 'silk'] }, tailor: { t: 6, salt: 5400, give: ['wep', 'tailor'] }, strings: { t: 7, salt: 6200, give: ['charm', 'strings'], with: ['right2'] },
-  polyp: { t: 6, salt: 5400, give: ['wep', 'trident'] }, nurse: { t: 6, salt: 5600, give: ['charm', 'nurse'] }, bellcrab: { t: 7, salt: 6600, art: 'shell', give: ['charm', 'saint'] },
-  diva: { t: 7, salt: 7000, art: 'aria', give: ['charm', 'voice'] }, prompter: { t: 7, salt: 6600, give: ['wep', 'prompt'] }, dragon: { t: 7, salt: 7600, give: ['charm', 'dragon'] },
-  regulator: { t: 7, salt: 7200, art: 'gears', give: ['wep', 'regulator'] }, boiler: { t: 7, salt: 7600, give: ['charm', 'boiler'] }, minute: { t: 8, salt: 8200, give: ['charm', 'minute'], with: ['hour'] },
-  mirage: { t: 8, salt: 8400, give: ['wep', 'caravan'] }, duneworm: { t: 8, salt: 9000, give: ['charm', 'thirst'] }, bleached: { t: 9, salt: 13000, art: 'noon', give: ['wep', 'sunblade'] },
+  spindle: { t: 6, salt: 5600, art: 'web', give: ['charm', 'silk'] }, tailor: { m: 1.14, h: 1.08, t: 6, salt: 5400, give: ['wep', 'tailor'] }, strings: { m: 0.84, h: 0.88, t: 7, salt: 6200, give: ['charm', 'strings'], with: ['right2'] },
+  polyp: { t: 6, salt: 5400, give: ['wep', 'trident'] }, nurse: { m: 1.12, h: 0.9, t: 6, salt: 5600, give: ['charm', 'nurse'] }, bellcrab: { m: 1.18, h: 1, t: 7, salt: 6600, art: 'shell', give: ['charm', 'saint'] },
+  diva: { t: 7, salt: 7000, art: 'aria', give: ['charm', 'voice'] }, prompter: { m: 1.32, h: 1.3, t: 7, salt: 6600, give: ['wep', 'prompt'] }, dragon: { m: 1.32, h: 1.08, t: 7, salt: 7600, give: ['charm', 'dragon'] },
+  regulator: { m: 1.12, h: 1, t: 7, salt: 7200, art: 'gears', give: ['wep', 'regulator'] }, boiler: { m: 1.25, h: 1, t: 7, salt: 7600, give: ['charm', 'boiler'] }, minute: { m: 1.15, h: 1.05, t: 8, salt: 8200, give: ['charm', 'minute'], with: ['hour'] },
+  mirage: { m: 1.4, h: 1.12, t: 8, salt: 8400, give: ['wep', 'caravan'] }, duneworm: { t: 8, salt: 9000, give: ['charm', 'thirst'] }, bleached: { m: 1.22, h: 1.08, t: 9, salt: 13000, art: 'noon', give: ['wep', 'sunblade'] },
 });

@@ -139,18 +139,20 @@ function paintRoom(R) {
   /* shapes nearer than the skyline, further than the ground */
   const par = new Path2D(), PW = R.w * .82 + 2400; if (kit) for (let x = -1200; x < PW; x += rr(230, 520)) { const h = rr(300, 760); kit(par, r, x, 40, h); if (R.reg.cave || R.reg.deepsea) { const w = rr(120, 340), l = rr(120, 420), X = x + rr(0, 200), T0 = -(R.bot - R.top) * .85 - 120; par.moveTo(X, T0 - 700); par.lineTo(X + w, T0 - 700); par.lineTo(X + w * .8, T0 + l * .4); par.lineTo(X + w * .5, T0 + l); par.lineTo(X + w * .24, T0 + l * .5); par.closePath(); } }
   par.rect(-3000, 38, PW + 6000, 3000);
-  R.art = { M, F, wall, par, tiles: new Map(), k: 0 }; R.ceil = up;
+  if (lastArt) freeTiles(lastArt); lastArt = R.art = { M, F, wall, par, tiles: new Map(), k: 0 }; R.ceil = up;
 }
 
-/* ---------- tiles ---------- */
+/* ---------- tiles: canvases are reused, never left for the garbage collector ---------- */
+const spare = []; let lastArt = null;
+function freeTiles(A) { for (const c of A.tiles.values()) if (c) spare.push(c); A.tiles.clear(); }
 function tileOf(R, L, i, j) {
   const A = R.art, key = L + i + ',' + j; let t = A.tiles.get(key); if (t !== undefined) { A.tiles.delete(key); A.tiles.set(key, t); return t; }
   const x0 = i * TILE, y0 = j * TILE, x1 = x0 + TILE, y1 = y0 + TILE, L2 = A[L].filter(q => q[2] > x0 && q[0] < x1 && q[3] > y0 && q[1] < y1); if (!L2.length) { A.tiles.set(key, null); return null; }
-  const s = A.k, c = document.createElement('canvas'); c.width = c.height = Math.ceil((TILE + 2) * s); const h = c.getContext('2d'); h.scale(s, s); h.translate(-x0, -y0); for (const q of L2) { h.save(); q[4](h, x0, y0, x1, y1); h.restore(); }
-  A.tiles.set(key, c); if (A.tiles.size > 90) A.tiles.delete(A.tiles.keys().next().value); return c;
+  const s = A.k, c = spare.pop() || document.createElement('canvas'), n = Math.ceil((TILE + 2) * s), h = c.getContext('2d'); if (c.width !== n) c.width = c.height = n; else { h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, n, n); } h.scale(s, s); h.translate(-x0, -y0); for (const q of L2) { h.save(); q[4](h, x0, y0, x1, y1); h.restore(); }
+  A.tiles.set(key, c); if (A.tiles.size > 90) { const k = A.tiles.keys().next().value, o = A.tiles.get(k); if (o) spare.push(o); A.tiles.delete(k); } return c;
 }
 function drawTiles(R, L) {
-  const A = R.art, s = Math.min(2, view.k * 1.06); if (Math.abs(A.k - s) > .01) { A.k = s; A.tiles.clear(); }
+  const A = R.art, s = Math.min(2, view.k * 1.06); if (Math.abs(A.k - s) > .01) { A.k = s; freeTiles(A); }
   const hw = view.w / 2 / cam.z, i0 = Math.floor((cam.x - hw) / TILE), i1 = Math.floor((cam.x + hw) / TILE), yT = cam.y - cam.p / cam.z, j0 = Math.floor(yT / TILE), j1 = Math.floor((yT + 720 / cam.z) / TILE);
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const t = tileOf(R, L, i, j); if (t) g.drawImage(t, i * TILE, j * TILE, TILE + 2, TILE + 2); }
   for (const [i, j] of [[i1 + 1, j0], [i0 - 1, j0], [i1 + 1, j1], [i0 - 1, j1], [i0, j1 + 1], [i0, j0 - 1]]) if (!A.tiles.has(L + i + ',' + j)) { tileOf(R, L, i, j); break; } // one ahead of the camera each frame
