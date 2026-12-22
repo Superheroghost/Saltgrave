@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Saltgrave</title>
+<meta name="claude:search" content="Saltgrave is a 2D soulslike metroidvania played in the browser with keyboard, mouse, gamepad or touch. A small drowned swordsman explores a connected coast of sixteen painted regions, fights over twenty bosses, gathers weapons, charms, arts and movement powers, reads its lore and reaches one of five endings. Flat inked silhouettes with weather and light. Similar in genre to Hollow Knight, Salt and Sanctuary or Dark Souls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+/*FONTS*/
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#1a080d;color:#fff3dc;font:17px/1.45 "Alegreya Sans","Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center}body.tall{align-items:flex-start}
+canvas{display:block;outline:0;touch-action:none}body.playing:not(.touch) canvas{cursor:crosshair}
+[hidden]{display:none!important}
+.menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,4vw,60px);overflow:auto;touch-action:pan-y}
+h1,h2{font-family:"Grenze Gotisch","Old English Text MT",serif;font-weight:600;line-height:.9;margin:0}
+h1{font-size:clamp(68px,13vw,176px);letter-spacing:-.01em}h2{font-size:clamp(44px,7vw,84px)}
+p{margin:0;max-width:44ch}
+button{font:600 18px/1.2 "Alegreya Sans","Segoe UI",sans-serif;color:#fff3dc;background:#2a0d14;border:0;min-height:46px;padding:10px 20px;cursor:pointer;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+button:hover,button:focus-visible{background:#fff3dc;color:#2a0d14;outline:0}
+.first{background:#ffcf6b;color:#2a0d14;font-size:22px;padding:13px 28px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#title{justify-content:space-between;gap:18px}#title .lead{font-size:21px;margin:14px 0 22px}
+#slots{display:grid;gap:8px;max-width:560px}.slot{display:flex;gap:8px;flex-wrap:wrap}.slot .line{flex:1 1 260px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;width:100%;text-align:left;font-weight:500;font-size:16px;margin:0 0 6px;clip-path:none;background:#2a0d14;padding:9px 16px}.line b{font:600 21px/1.15 "Grenze Gotisch",serif}.line span{grid-column:1;opacity:.86}.line i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;color:#ffcf6b;font-weight:700}
+.line[aria-pressed=true]{background:#8a1c28}.line:hover,.line:focus-visible,[aria-pressed=true].line:focus-visible{background:#fff3dc;color:#2a0d14}.line:hover i,.line:focus-visible i{color:#a3222f}[aria-disabled=true]{opacity:.5}
+[aria-pressed=true]:not(.line){background:#fff3dc;color:#2a0d14}
+#book,#read,#spoil,#end{background:rgba(18,7,11,.93)}#book{justify-content:flex-start;padding:22px clamp(14px,4vw,56px);gap:14px}
+#book.scene{background:linear-gradient(90deg,rgba(18,7,11,.94) 0,rgba(18,7,11,.8) 34%,rgba(18,7,11,0) 70%);justify-content:center}#book.scene #body{flex:0 1 auto}#book.scene .row{flex-direction:column;align-items:flex-start}#book.scene p{max-width:26ch}#tabs{display:flex;flex-wrap:wrap;gap:6px}#body{overflow:auto;flex:1;padding-right:8px;scrollbar-color:#8a1c28 transparent}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 34px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 8px}
+h3{font:600 27px/1.1 "Grenze Gotisch",serif;margin:16px 0 8px;color:#ffcf6b}h3:first-child{margin-top:0}#body p{max-width:70ch;margin:0 0 10px}.stats{display:flex;flex-wrap:wrap;gap:4px 18px}.ent b{color:#ffcf6b;font-weight:700}.dim{opacity:.55}
+#body{display:block}#mapc{width:100%;height:calc(100% - 44px);min-height:300px;display:block;cursor:grab;touch-action:none}.small{max-height:210px;overflow:auto}#body:has(.small) #mapc{height:calc(100% - 262px);min-height:220px}
+#talk{justify-content:flex-end;align-items:center;padding-bottom:5vh}.say{background:rgba(18,7,11,.93);padding:20px 28px;width:min(760px,100%)}.say h3{font-size:32px;margin:0 0 6px}.say small{font:500 17px "Alegreya Sans",sans-serif;color:#fff3dc;margin-left:12px;opacity:.8}.say p{font-size:21px;min-height:3em;max-width:none}.say .bite{color:#ffcf6b;font-size:32px}
+#read,#spoil,#end{align-items:center;text-align:center;gap:24px}blockquote{margin:0;font:500 clamp(25px,3.4vw,38px)/1.3 "Grenze Gotisch",serif;max-width:24em}.plate{font:500 clamp(26px,3.6vw,42px)/1.3 "Grenze Gotisch",serif;max-width:22em}
+.cards{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.card{width:236px;display:grid;gap:8px;align-content:start;padding:24px 18px;background:#5a1a22}.card.power{background:#ffcf6b;color:#2a0d14}.card.seal{background:#fff3dc;color:#2a0d14}.card.art{background:#24565c}.card b{font:600 28px/1 "Grenze Gotisch",serif}.card small{font-size:15px}
+.wide{font-size:20px}label{display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:420px}input[type=range]{width:190px;height:44px;accent-color:#ffcf6b}
+#pausebtn{position:fixed;top:14px;right:14px;width:48px;height:48px;padding:0;display:none;clip-path:none;background:rgba(31,10,16,.7)}#pausebtn:hover{background:#fff3dc}body.playing #pausebtn{display:block}
+#touch{display:none}body.touch.playing #touch{display:block}body.touch .keys{display:none}body:not(.touch) .fingers{display:none}
+#touch button{position:fixed;width:68px;height:68px;padding:0;border-radius:50%;clip-path:none;background:rgba(42,13,20,.78);box-shadow:inset 0 0 0 2px rgba(255,243,220,.45);font-size:15px;touch-action:none}#touch button.on{background:#ffcf6b;color:#2a0d14}
+body.tall #touch button:not(.on){background:#5a1a22}body.tall #touch [data-a=heal]{right:98px!important;bottom:186px!important}body.tall #touch [data-a=art]{right:18px!important;bottom:186px!important}
+body.tall #title{justify-content:flex-start;padding-top:22px}body.tall #title .lead{margin-top:calc(min(52vh,80vw) - 80px)}body.tall .cols{grid-template-columns:minmax(0,1fr)}
+@media(max-height:620px){h1{font-size:64px}#title .lead{margin:4px 0 8px;font-size:18px}}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style></head><body data-mode="title">
+<canvas id="game" tabindex="-1" aria-label="Saltgrave game view"></canvas>
+<button id="pausebtn" aria-label="Pause">II</button><input id="file" type="file" accept=".json,application/json" hidden>
+<section id="title" class="menu"><div><h1>Saltgrave</h1><p class="lead">You have drowned. It does not seem to have taken.</p><div id="slots"></div></div><div id="filebox"></div></section>
+<section id="book" class="menu" hidden><nav id="tabs"></nav><h2 id="head"></h2><div id="body"></div></section>
+<section id="talk" class="menu" hidden></section><section id="read" class="menu" hidden></section><section id="spoil" class="menu" hidden></section><section id="end" class="menu" hidden></section>
+<div id="touch"><button data-a="left" style="left:18px;bottom:30px">Left</button><button data-a="right" style="left:98px;bottom:30px">Right</button><button data-a="jump" style="left:58px;bottom:108px">Jump</button><button data-a="down" style="left:138px;bottom:108px">Use</button>
+<button data-a="light" style="right:98px;bottom:30px">Light</button><button data-a="roll" style="right:18px;bottom:30px">Roll</button><button data-a="heavy" style="right:98px;bottom:108px">Heavy</button><button data-a="parry" style="right:18px;bottom:108px">Parry</button><button data-a="heal" style="right:178px;bottom:30px">Flask</button><button data-a="art" style="right:178px;bottom:108px">Art</button><button data-a="item" style="right:178px;bottom:186px">Item</button></div>
+<!--SCRIPTS-->
+</body></html>

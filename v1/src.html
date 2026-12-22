@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Saltgrave</title>
+<meta name="claude:search" content="Saltgrave is a 2D soulslike boss rush game played in the browser with keyboard, mouse, gamepad or touch. The player, a small hooded swordsman, fights four giant bosses one after another in shallow water, rolling, parrying, drinking flasks and picking a relic between fights. Flat inked silhouettes on coral, sage, mustard and bone coloured shores. Similar in genre to Dark Souls, Sekiro or Furi.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+/*FONTS*/
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#1a080d;color:#fff3dc;font:17px/1.45 "Alegreya Sans","Segoe UI",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center}body.tall{align-items:flex-start}
+canvas{display:block;outline:0;touch-action:none}body.playing:not(.touch) canvas{cursor:crosshair}
+[hidden]{display:none!important}
+.menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,4vw,60px);overflow:auto;touch-action:pan-y}
+h1,h2{font-family:"Grenze Gotisch","Old English Text MT",serif;font-weight:600;line-height:.9;margin:0}
+h1{font-size:clamp(68px,13vw,176px);letter-spacing:-.01em}h2{font-size:clamp(44px,7vw,84px)}
+p{margin:0;max-width:44ch}
+button{font:600 18px/1.2 "Alegreya Sans","Segoe UI",sans-serif;color:#fff3dc;background:#2a0d14;border:0;min-height:46px;padding:10px 20px;cursor:pointer;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+button:hover,button:focus-visible{background:#fff3dc;color:#2a0d14;outline:0}
+.first{background:#ffcf6b;color:#2a0d14;font-size:22px;padding:13px 28px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#title{justify-content:space-between;gap:18px;padding-bottom:18px}#pause .keys{align-self:center;justify-content:center;max-width:640px}#title .lead{font-size:21px;margin:14px 0 22px}
+#title .box{display:grid;gap:12px;justify-items:start}
+[aria-pressed=true]{background:#fff3dc;color:#2a0d14}
+.keys{display:flex;flex-wrap:wrap;gap:2px 20px;margin:0;align-self:flex-start;background:#1f0a10;padding:9px 26px;font-size:16px;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
+.keys div{display:flex;gap:7px;white-space:nowrap}dt{font-weight:700;color:#ffcf6b}dd{margin:0}
+#pause,#relic,#end,#dead{align-items:center;text-align:center;gap:20px}#pause,#relic,#end{background:rgba(18,7,11,.88)}
+#dead{justify-content:flex-end;padding-bottom:22vh;pointer-events:none}#dead .row{pointer-events:auto}#pause .keys{text-align:left}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,250px));gap:16px;justify-content:center;width:100%}
+.card{display:grid;justify-items:center;align-content:start;gap:8px;padding:28px 16px;background:#c93a2b;font-weight:500;clip-path:polygon(50% 0,100% 9%,100% 91%,50% 100%,0 91%,0 9%)}
+.card:nth-child(2){background:#ffcf6b;color:#2a0d14}.card:nth-child(3){background:#5d8375}.card:hover,.card:focus-visible{background:#fff3dc;color:#2a0d14}
+.card svg{width:76px;height:76px;fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.card b{font:600 27px/1 "Grenze Gotisch",serif}
+label{display:flex;gap:10px;align-items:center}input[type=range]{width:150px;height:44px;accent-color:#ffcf6b}
+#pausebtn{position:fixed;top:14px;right:14px;width:48px;height:48px;padding:0;display:none;clip-path:none;background:rgba(31,10,16,.7)}#pausebtn:hover{background:#fff3dc}body.playing #pausebtn{display:block}
+#touch{display:none}body.touch.playing #touch{display:block}body.touch .keys{display:none}body:not(.touch) .fingers{display:none}
+#touch button{position:fixed;width:68px;height:68px;padding:0;border-radius:50%;clip-path:none;background:rgba(42,13,20,.78);box-shadow:inset 0 0 0 2px rgba(255,243,220,.45);font-size:15px;touch-action:none}#touch button.on{background:#ffcf6b;color:#2a0d14}
+body.tall #touch button:not(.on){background:#5a1a22}body.tall #touch [data-a=heal]{right:98px!important;bottom:186px!important}body.tall #touch [data-a=art]{right:18px!important;bottom:186px!important}
+body.tall #title{justify-content:flex-start;padding-top:22px}body.tall #title .lead{margin-top:calc(min(52vh,80vw) - 80px)}
+@media(max-height:620px){h1{font-size:72px}#title .lead{margin:4px 0 10px;font-size:18px}.keys{padding:8px 24px;font-size:15px}.card{padding:18px 10px}.card svg{width:44px;height:44px}#dead{padding-bottom:12vh}#pause,#relic,#end{gap:10px}}
+@media(max-width:600px){#cards{gap:8px}.card{padding:22px 6px;font-size:15px}.card b{font-size:22px}.card svg{width:48px;height:48px}}
+</style></head><body data-mode="title">
+<canvas id="game" tabindex="-1" aria-label="Saltgrave game view"></canvas>
+<button id="pausebtn" aria-label="Pause">II</button>
+<section id="title" class="menu">
+  <div><h1>Saltgrave</h1><p class="lead">The tide has gone out, and four kings of the drowned are standing in the shallows. Put them back.</p>
+  <div class="box"><div class="row"><button id="go" class="first">Enter the shallows</button><button id="fresh">Start over</button><button class="full">Full screen</button></div>
+  <div class="row" id="diffs" role="group" aria-label="Difficulty"></div><p id="diffnote"></p>
+  <div id="trialwrap"><p>Fight again, without relics</p><div class="row" id="trials"></div></div></div></div>
+  <dl class="keys"><div><dt>Move</dt><dd>A D</dd></div><div><dt>Jump</dt><dd>W</dd></div><div><dt>Roll</dt><dd>Space</dd></div><div><dt>Light</dt><dd>J or click</dd></div><div><dt>Heavy, hold</dt><dd>K or right click</dd></div><div><dt>Parry</dt><dd>L or Q</dd></div><div><dt>Flask</dt><dd>E</dd></div><div><dt>Undertow</dt><dd>F</dd></div></dl>
+</section>
+<section id="pause" class="menu" hidden><h2>The tide holds</h2><div class="row"><button id="resume" class="first">Resume</button><button id="restart">Restart fight</button><button class="full">Full screen</button><button class="quit">Leave</button></div>
+  <label>Volume <input id="vol" type="range" min="0" max="1" step=".05"></label>
+  <p>White star: parry it. Red cross: roll or jump. Fill the gold bar to break a boss, then strike the diamond. Undertow charges as you land hits, parry and roll through blows.</p>
+  <dl class="keys"><div><dt>Move</dt><dd>A D</dd></div><div><dt>Jump</dt><dd>W</dd></div><div><dt>Roll</dt><dd>Space</dd></div><div><dt>Light</dt><dd>J or click</dd></div><div><dt>Heavy, hold</dt><dd>K or right click</dd></div><div><dt>Parry</dt><dd>L or Q</dd></div><div><dt>Flask</dt><dd>E</dd></div><div><dt>Undertow</dt><dd>F</dd></div></dl></section>
+<section id="dead" class="menu" hidden><div class="row"><button id="again" class="first">Rise again</button><button class="quit">Leave</button></div></section>
+<section id="relic" class="menu" hidden><h2>The sea leaves a gift</h2><p>Take one. You keep it until the run ends.</p><div id="cards"></div><p id="nextup"></p></section>
+<section id="end" class="menu" hidden><h2>The tide comes in</h2><p>Morrow is under. The bells, the reeds and the lamp are under. You stand on the last dry stone and, for once, nothing follows you up it.</p><p>Storm surge is open.</p><button class="quit first">Return to shore</button></section>
+<div id="touch"><button data-a="left" aria-label="Left" style="left:18px;bottom:30px">Left</button><button data-a="right" aria-label="Right" style="left:98px;bottom:30px">Right</button><button data-a="jump" style="left:58px;bottom:108px">Jump</button>
+<button data-a="light" style="right:98px;bottom:30px">Light</button><button data-a="roll" style="right:18px;bottom:30px">Roll</button><button data-a="heavy" style="right:98px;bottom:108px">Heavy</button><button data-a="parry" style="right:18px;bottom:108px">Parry</button><button data-a="heal" style="right:178px;bottom:30px">Flask</button><button data-a="art" style="right:178px;bottom:108px">Tide</button></div>
+<!--SCRIPTS-->
+</body></html>

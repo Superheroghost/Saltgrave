@@ -1,0 +1,71 @@
+{
+ "game": "Saltgrave",
+ "version": 2,
+ "slots": [
+  {
+   "v": 1,
+   "room": "shore0",
+   "lamp": null,
+   "salt": 4321,
+   "wake": null,
+   "st": {
+    "vigor": 7,
+    "grit": 0,
+    "edge": 0,
+    "tide": 0
+   },
+   "weps": {
+    "grave": 0
+   },
+   "wep": "grave",
+   "charms": [],
+   "worn": [],
+   "notch": 3,
+   "arts": [
+    "tide"
+   ],
+   "art": "tide",
+   "pow": {},
+   "bag": {
+    "knife": 5,
+    "bread": 2
+   },
+   "quick": "knife",
+   "ore": 0,
+   "hearts": 0,
+   "flasks": 3,
+   "brew": 0,
+   "seeds": 0,
+   "wicks": 0,
+   "fish": 0,
+   "fl": {},
+   "seen": {
+    "shore0": 1
+   },
+   "maps": {},
+   "lit": {},
+   "read": {},
+   "beast": {},
+   "slainB": {},
+   "talk": {},
+   "feats": {},
+   "bought": {},
+   "deaths": 0,
+   "parries": 0,
+   "time": 0,
+   "ng": 0,
+   "done": 0,
+   "diff": "true",
+   "lastReg": "shore"
+  },
+  null,
+  null
+ ],
+ "set": {
+  "vol": 0.8,
+  "mvol": 0.8,
+  "shake": 1,
+  "binds": {},
+  "ends": []
+ }
+}

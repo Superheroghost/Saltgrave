@@ -1,0 +1,278 @@
+{
+ "theme": null,
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "lever_1",
+   "file": "lever_1.wav",
+   "files": [
+    "lever_1.wav"
+   ],
+   "sound": "ratchet/wrench",
+   "dur_s": 2.688,
+   "lufs_max": -20.4,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "lever_2",
+   "file": "lever_2.wav",
+   "files": [
+    "lever_2.wav"
+   ],
+   "sound": "ratchet/wrench",
+   "dur_s": 2.551,
+   "lufs_max": -20.7,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "gull_1",
+   "file": "gull_1.wav",
+   "files": [
+    "gull_1.wav"
+   ],
+   "sound": "crow/caw",
+   "dur_s": 1.447,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "gull_2",
+   "file": "gull_2.wav",
+   "files": [
+    "gull_2.wav"
+   ],
+   "sound": "crow/caw",
+   "dur_s": 0.405,
+   "lufs_max": -15.3,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 3,
+    "recording": "recording 3 of 3"
+   }
+  },
+  {
+   "name": "gull_3",
+   "file": "gull_3.wav",
+   "files": [
+    "gull_3.wav"
+   ],
+   "sound": "crow/caw",
+   "dur_s": 0.448,
+   "lufs_max": -14.2,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 3,
+    "recording": "recording 2 of 3"
+   }
+  },
+  {
+   "name": "gull_4",
+   "file": "gull_4.wav",
+   "files": [
+    "gull_4.wav"
+   ],
+   "sound": "crow/caw",
+   "dur_s": 1.454,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "squelch_1",
+   "file": "squelch_1.wav",
+   "files": [
+    "squelch_1.wav"
+   ],
+   "sound": "step/mud",
+   "dur_s": 0.671,
+   "lufs_max": -14.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 4,
+    "recording": "recording 2 of 4"
+   }
+  },
+  {
+   "name": "squelch_2",
+   "file": "squelch_2.wav",
+   "files": [
+    "squelch_2.wav"
+   ],
+   "sound": "step/mud",
+   "dur_s": 0.711,
+   "lufs_max": -16.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 4,
+    "recording": "recording 3 of 4"
+   }
+  },
+  {
+   "name": "squelch_3",
+   "file": "squelch_3.wav",
+   "files": [
+    "squelch_3.wav"
+   ],
+   "sound": "step/mud",
+   "dur_s": 0.77,
+   "lufs_max": -17.3,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 4,
+    "of": 4,
+    "recording": "recording 4 of 4"
+   }
+  },
+  {
+   "name": "squelch_4",
+   "file": "squelch_4.wav",
+   "files": [
+    "squelch_4.wav"
+   ],
+   "sound": "step/mud",
+   "dur_s": 0.665,
+   "lufs_max": -15.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 4,
+    "recording": "recording 2 of 4"
+   }
+  },
+  {
+   "name": "squelch_5",
+   "file": "squelch_5.wav",
+   "files": [
+    "squelch_5.wav"
+   ],
+   "sound": "step/mud",
+   "dur_s": 0.71,
+   "lufs_max": -17.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 4,
+    "recording": "recording 3 of 4"
+   }
+  },
+  {
+   "name": "drip_1",
+   "file": "drip_1.wav",
+   "files": [
+    "drip_1.wav"
+   ],
+   "sound": "drip/plink",
+   "dur_s": 0.25,
+   "lufs_max": -21.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "drip_2",
+   "file": "drip_2.wav",
+   "files": [
+    "drip_2.wav"
+   ],
+   "sound": "drip/plink",
+   "dur_s": 0.266,
+   "lufs_max": -20.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "drip_3",
+   "file": "drip_3.wav",
+   "files": [
+    "drip_3.wav"
+   ],
+   "sound": "drip/plink",
+   "dur_s": 0.261,
+   "lufs_max": -20.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "drip_4",
+   "file": "drip_4.wav",
+   "files": [
+    "drip_4.wav"
+   ],
+   "sound": "drip/plink",
+   "dur_s": 0.265,
+   "lufs_max": -20.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "chirp_1",
+   "file": "chirp_1.wav",
+   "files": [
+    "chirp_1.wav"
+   ],
+   "sound": "chirp/robin",
+   "dur_s": 2.126,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "chirp_2",
+   "file": "chirp_2.wav",
+   "files": [
+    "chirp_2.wav"
+   ],
+   "sound": "chirp/robin",
+   "dur_s": 2.153,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 3,
+    "recording": "recording 3 of 3"
+   }
+  }
+ ]
+}
