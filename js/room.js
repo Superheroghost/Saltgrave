@@ -8,7 +8,7 @@ const nums = s => s.split(',').map(Number);
 function buildRoom(id) {
   const d = ROOMS[id], W = d.w * T, R = { id, d, w: W, solids: [], planks: [], pits: [], cracks: [], exits: {}, objs: [], reg: REGIONS[d.r] };
   let x = 0, lo = 0, hi = 0; const runs = list(d.g || `${d.w}:0`).map(s => { const [w, h] = s.split(':'); const r = { x, w: +w, pit: h[0] === '~', h: +h.replace('~', '') || 0 }; x += r.w; lo = Math.min(lo, r.h); hi = Math.max(hi, r.h); return r; });
-  R.sum = x; R.runs = runs; R.lo = lo; R.top = hy(d.t || hi + 14); R.bot = hy(lo) + 150;
+  R.sum = x; R.runs = runs; R.lo = lo; R.top = hy(Math.max(d.t || hi + 14, ...list(d.roof).map(s => +s.split(':')[1] + 3))); R.bot = hy(lo) + 150;
   const S0 = (x, y, w, h, o) => { const s = { x, y, w, h, ...o }; R.solids.push(s); return s; }, deep = R.bot + 900;
   for (const r of runs) { const X = r.x * T, Y = hy(r.h); if (r.pit) { R.pits.push({ x: X, w: r.w * T, y: Y }); S0(X, Y + 60, r.w * T, deep); } else S0(X, Y, r.w * T, deep - Y); }
   for (const s of list(d.b)) { const [a, b, w, h] = nums(s); if (h) S0(a * T, hy(b + h), w * T, h * T, { b: 1 }); }

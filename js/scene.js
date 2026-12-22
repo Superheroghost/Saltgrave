@@ -1,64 +1,5 @@
 'use strict';
 // Ground textures, props, light. A room's walls are turned into a few paths once, when you walk in.
-function paintRoom(R) {
-  const fill = new Path2D(), edge = new Path2D(), tex = new Path2D(), soft = new Path2D(), r = rough(R.id.length * 7 + R.w), k = R.reg.tex, rr = (a, b) => a + r() * (b - a);
-  const covered = (x, y) => R.solids.some(s => live(s) && x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
-  const top = (x0, x1, y, thin) => { // dress a walkable edge
-    edge.rect(x0, y, x1 - x0, thin ? 3 : 4);
-    for (let x = x0 + 4; x < x1 - 4;) {
-      if (k === 'grass' || k === 'rose') { const h = rr(6, 20), l = rr(-7, 7); poly2(fill, [x, y + 2, x + l, y - h, x + 4, y + 2]); if (k === 'rose' && r() > .86) { soft.moveTo(x + 6, y - 9); soft.arc(x, y - 9, 6, 0, TAU); } x += rr(4, 9); }
-      else if (k === 'moss' || k === 'abyss') { const h = rr(5, 15), w = rr(8, 22); fill.moveTo(x, y + 3); fill.quadraticCurveTo(x + w / 2, y - h, x + w, y + 3); fill.closePath(); if (r() > .8) { soft.moveTo(x + w / 2 + 3, y - h - 7); soft.arc(x + w / 2, y - h - 7, 3.4, 0, TAU); fill.rect(x + w / 2 - 1, y - h - 6, 2, h); } x += w * .8; }
-      else if (k === 'crystal' || k === 'glass') { if (r() > .55) { const h = rr(8, 26), w = rr(5, 10); poly2(r() > .5 ? soft : fill, [x, y + 2, x + w * .3 + rr(-5, 5), y - h, x + w, y + 2]); } x += rr(16, 40); }
-      else if (k === 'snow') { const w = rr(26, 62), h = rr(5, 13); soft.moveTo(x, y + 6); soft.quadraticCurveTo(x + w / 2, y - h, x + w, y + 6); soft.closePath(); x += w * .72; }
-      else if (k === 'bone') { if (r() > .7) { const h = rr(12, 32), s = r() > .5 ? 1 : -1; fill.moveTo(x, y + 2); fill.quadraticCurveTo(x + s * h * .8, y - h * .4, x + s * h * .2, y - h); fill.quadraticCurveTo(x + s * h * .4, y - h * .4, x - s * 7, y + 2); fill.closePath(); } x += rr(18, 46); }
-      else if (k === 'book') { if (r() > .72) { let q = y; for (let i = 0; i < 1 + r() * 4; i++) { const w = rr(18, 28), h = rr(4, 7); fill.rect(x + rr(-3, 3), q - h, w, h - 1); q -= h; } } x += rr(30, 60); }
-      else { if (r() > .6) { const w = rr(7, 24), h = rr(3, 9); poly2(fill, [x, y + 2, x + w * .2, y - h, x + w * .7, y - h * .8, x + w, y + 2]); } x += rr(20, 50); }
-    }
-  };
-  for (const s of R.solids) if (live(s)) {
-    if (s.crack) continue; fill.rect(s.x, s.y, s.w, s.h);
-    if (s.y > R.top - 400) { let a = null; for (let x = s.x; x <= s.x + s.w; x += 10) { const c = x >= s.x + s.w || covered(x + 5, s.y - 4); if (!c && a === null) a = x; if (c && a !== null) { if (x - a > 14) top(a, x, s.y); a = null; } } }
-    if (s.h < 2400 && s.y + s.h < R.bot + 60) for (let x = s.x + 8; x < s.x + s.w - 8; x += rr(16, 44)) if (!covered(x, s.y + s.h + 5) && r() > .4) { const h = rr(6, k === 'moss' || k === 'abyss' || k === 'rose' || k === 'grass' ? 46 : 20), w = rr(3, 9); const Y = s.y + s.h - 2; if (h > 24) { poly2(fill, [x - 2, Y, x + rr(-4, 4), Y + h, x + 3, Y]); } else if (k === 'snow' || k === 'crystal' || k === 'glass') poly2(fill, [x - w, Y, x + rr(-3, 3), Y + h, x + w, Y]); else { fill.moveTo(x - w * 3, Y); fill.quadraticCurveTo(x, Y + h, x + w * 3, Y); fill.closePath(); } }
-    // surface texture, near the open air only
-    const X0 = Math.max(s.x, -60), X1 = Math.min(s.x + s.w, R.w + 60), Y1 = Math.min(s.y + s.h, R.bot + 80), Y0 = Math.max(s.y, R.top - 80);
-    if (k === 'brick' || k === 'stone' || k === 'marble') { const bh = k === 'marble' ? 58 : 26; for (let y = Y0 + 12; y < Y1 - 8; y += bh) for (let x = X0 + rr(6, 30); x < X1 - 26; x += rr(40, 100)) if (r() > .55) { const w = rr(18, 44); tex.rect(x, y, Math.min(w, X1 - x - 6), 2); if (r() > .5) tex.rect(x, y - bh * .5, 2, bh * .5); } }
-    else if (k === 'plank') { for (let y = Y0 + 12; y < Y1 - 4; y += 18) for (let x = X0 + rr(0, 60); x < X1 - 30; x += rr(80, 170)) tex.rect(x, y, Math.min(rr(40, 110), X1 - x - 4), 1.8); }
-    else if (k === 'book') { for (let y = Y0 + 10; y < Y1 - 6; y += 13) for (let x = X0 + rr(4, 20); x < X1 - 20; x += rr(24, 58)) if (r() > .4) tex.rect(x, y, Math.min(rr(12, 40), X1 - x - 4), 1.6); }
-    else for (let i = 0; i < (X1 - X0) * (Y1 - Y0) / 9000; i++) { const x = rr(X0 + 10, X1 - 30), y = rr(Y0 + 16, Y1 - 10), w = rr(8, 26); poly2(tex, [x, y, x + w * .5, y - w * .3, x + w, y, x + w * .5, y + w * .25]); }
-  }
-  for (const s of R.planks) { // ledges are carried by what the region is built from; only pits have spikes
-    const P = s.path = new Path2D(), w = s.w, h = k === 'plank' || k === 'book' ? 9 : 12; P.rect(s.x, 0, w, h);
-    if (k === 'plank' || k === 'book') { P.rect(s.x + 6, h + 3, w - 12, 4); for (const [x, d] of [[s.x + 14, 1], [s.x + w - 14, -1]]) { poly2(P, [x - 4, h, x + 4, h, x + 4, 40, x - 4, 40]); poly2(P, [x + d * 4, 34, x + d * 34, h, x + d * 26, h, x + d * 4, 26]); } }
-    else if (k === 'brick' || k === 'stone' || k === 'marble') { for (const [x, d] of [[s.x, 1], [s.x + w, -1]]) poly2(P, [x + d * 4, h, x + d * 34, h, x + d * 34, h + 6, x + d * 24, h + 6, x + d * 24, h + 13, x + d * 14, h + 13, x + d * 14, h + 21, x + d * 4, h + 21]); const m = s.x + w / 2; poly2(P, [m - 15, h, m + 15, h, m + 9, h + 15, m - 9, h + 15]); }
-    else if (k === 'crystal' || k === 'glass') { const n = Math.max(2, Math.round(w / 70)), q = w / n; for (let i = 0; i < n; i++) poly2(P, [s.x + i * q, h, s.x + i * q + q * rr(.3, .7), h + rr(12, 24), s.x + (i + 1) * q, h]); }
-    else if (k === 'bone') { P.moveTo(s.x, h); P.quadraticCurveTo(s.x + w / 2, h + 34, s.x + w, h); P.closePath(); for (let x = s.x + 16; x < s.x + w - 10; x += 26) { P.moveTo(x + 7, h + 8); P.arc(x, h + 8, 7, 0, TAU); } }
-    else { P.moveTo(s.x, h); for (let x = s.x; x < s.x + w;) { const q = Math.min(s.x + w - x, rr(26, 54)); P.quadraticCurveTo(x + q / 2, h + rr(8, 20), x + q, h); x += q; } P.closePath(); if (k !== 'snow') for (let x = s.x + 14; x < s.x + w - 8; x += rr(20, 52)) { const l = rr(20, 58), c = rr(-9, 9); P.moveTo(x - 2, h); P.quadraticCurveTo(x + c, h + l * .5, x + c * .3, h + l); P.quadraticCurveTo(x + c + 3, h + l * .5, x + 3, h); P.closePath(); } }
-    if (!s.flag) top(s.x + 2, s.x + w - 2, s.y, true);
-  }
-  let wall = null, bars = null; if (R.d.roof && !R.reg.cave && !R.reg.deepsea) { // an indoor room above ground: a back wall, with windows on to the coast
-    wall = new Path2D(); bars = new Path2D(); const X0 = -40, X1 = R.w + 40, y0 = R.top - 40, y1 = R.bot + 60, roof = Math.max(...R.solids.filter(s => s.roof).map(s => s.y + s.h)), ground = hy(Math.max(...R.runs.map(q => q.h))), H = clamp(ground - roof - 130, 60, 230), top = Math.max(roof + 34, ground - 74 - H);
-    wall.rect(X0, y0, X1 - X0, y1 - y0); for (let x = 150; x < R.w - 180; x += 330) { const w = 118; wall.moveTo(x, top + H); wall.lineTo(x + w, top + H); wall.lineTo(x + w, top + H * .36); wall.quadraticCurveTo(x + w, top, x + w / 2, top - 14); wall.quadraticCurveTo(x, top, x, top + H * .36); wall.closePath(); bars.rect(x + w / 2 - 3, top - 12, 6, H + 12); bars.rect(x, top + H * .4, w, 5); bars.rect(x, top + H * .72, w, 5); bars.rect(x - 10, top + H, w + 20, 9); bars.rect(x + w + 98, y0, 16, y1 - y0); }
-  }
-  R.art = { fill, edge, tex, soft, wall, bars };
-}
-function drawWall({ art: A }) {
-  if (A.wall) { g.fillStyle = css(mix(PAL.mid, PAL.sky1, .2)); g.fill(A.wall, 'evenodd'); g.fillStyle = css(mix(PAL.land, PAL.mid, .68)); g.fill(A.bars); }
-}
-function drawRoom(R) {
-  const A = R.art, L = css(S.inv ? mix(PAL.land, PAL.bone, .25) : PAL.land), t = S.time;
-  for (const q of R.pits) { // what waits at the bottom
-    const y = q.y, liquid = !R.reg.cave || R.id.startsWith('warren'), hot = R.reg.tex === 'brick' && R.reg.cave && !liquid; g.fillStyle = css(hot ? PAL.fire : PAL.acc, .9);
-    if (hot || liquid) { g.fillStyle = css(hot ? PAL.fire : mix(PAL.water, PAL.ink, .25), .94); g.beginPath(); g.moveTo(q.x, y + 80); for (let x = 0; x <= q.w; x += 14) g.lineTo(q.x + Math.min(x, q.w), y + 20 + Math.sin(t * 2.4 + x * .05) * 4); g.lineTo(q.x + q.w, y + 80); g.fill(); g.strokeStyle = css(hot ? PAL.acc : PAL.bone, .8); g.lineWidth = 2.4; g.beginPath(); for (let x = 0; x <= q.w; x += 14) { const Y = y + 20 + Math.sin(t * 2.4 + x * .05) * 4; x ? g.lineTo(q.x + Math.min(x, q.w), Y) : g.moveTo(q.x, Y); } g.stroke(); }
-    if (!hot) for (let x = 8; x < q.w - 4; x += 19) poly([[q.x + x - 7, y + 62], [q.x + x + Math.sin(x) * 4, y + 22 + (x * 7 % 13)], [q.x + x + 8, y + 62]], L);
-  }
-  g.fillStyle = L; g.fill(A.fill); g.fillStyle = css(mix(PAL.land, PAL.sky1, S.inv ? .2 : .13)); g.fill(A.tex); g.fillStyle = css(R.reg.tex === 'snow' ? PAL.bone : R.reg.tex === 'crystal' || R.reg.tex === 'glass' ? mix(PAL.acc, PAL.bone, .35) : PAL.acc, R.reg.tex === 'snow' ? 1 : .88); g.fill(A.soft); g.fillStyle = S.inv ? css(mix(PAL.land, PAL.bone, .75)) : css(mix(PAL.land, PAL.sun, .55), .75); g.fill(A.edge);
-  for (const s of R.planks) { g.save(); g.translate(0, s.y); g.fillStyle = L; g.fill(s.path); if (s.flag) { g.fillStyle = css(PAL.acc); g.fillRect(s.x, 0, s.w, 3); for (const x of [s.x + 14, s.x + s.w - 14]) { g.fillStyle = L; g.beginPath(); g.arc(x, 14, 11, 0, TAU); g.fill(); } } g.restore(); }
-  for (const s of R.cracks) if (live(s)) { g.fillStyle = css(mix(PAL.land, PAL.sky1, .16)); g.fillRect(s.x, s.y, s.w, s.h); g.strokeStyle = css(PAL.acc, .75); g.lineWidth = 2; g.beginPath(); const n = Math.max(2, Math.round(Math.max(s.w, s.h) / 40)); for (let i = 0; i < n; i++) { const x = s.x + s.w * (i + .5) / n, v = s.h > s.w, y = v ? s.y + s.h * (i + .5) / n : s.y + 4, X = v ? s.x + s.w / 2 : x; g.moveTo(X - 12, y - 8 + 8); g.lineTo(X + 2, y + 12); g.lineTo(X - 6, y + 20); g.lineTo(X + 11, y + 32); } g.stroke(); }
-  for (const s of R.solids) if ((s.veil || s.gate) && live(s)) {
-    if (s.veil) { const G = g.createLinearGradient(s.x, 0, s.x + s.w, 0); G.addColorStop(0, css(PAL.water, .9)); G.addColorStop(.5, css(PAL.bone, .8)); G.addColorStop(1, css(PAL.water, .9)); g.fillStyle = G; g.fillRect(s.x, s.y, s.w, s.h); for (let i = 0; i < 6; i++) { const y = s.y + ((t * 170 + i * 61) % s.h); line(s.x + 5 + i * 6 % s.w, y, s.x + 5 + i * 6 % s.w, Math.min(s.y + s.h, y + 34), 2, css(PAL.bone, .8)); } }
-    else { for (let x = s.x + 5; x < s.x + s.w; x += 13) line(x, s.y, x, s.y + s.h, 5, L); for (let y = s.y + 18; y < s.y + s.h; y += 44) line(s.x, y, s.x + s.w, y, 5, L); g.fillStyle = css(PAL.acc); g.beginPath(); g.arc(s.x + s.w / 2, s.y + s.h / 2, 8, 0, TAU); g.fill(); }
-  }
-}
 /* ---------- props: x,y is the ground under them ---------- */
 const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
 const PROPS = {
@@ -68,15 +9,15 @@ const PROPS = {
   pew: (x, y, I) => { g.fillStyle = I; g.fillRect(x - 34, y - 22, 68, 6); g.fillRect(x - 32, y - 20, 5, 20); g.fillRect(x + 27, y - 20, 5, 20); g.fillRect(x - 36, y - 52, 6, 50); g.fillRect(x - 36, y - 52, 10, 6); },
   post: (x, y, I, A, t) => { line(x, y, x, y - 112, 5, I); line(x, y - 108, x + 22, y - 114, 4, I); line(x + 22, y - 114, x + 22, y - 102, 2, I); poly([[x + 14, y - 102], [x + 30, y - 102], [x + 27, y - 80], [x + 17, y - 80]], I); poly([[x + 17, y - 99], [x + 27, y - 99], [x + 25, y - 83], [x + 19, y - 83]], A); },
   tree: (x, y, I, A, t, s) => { const p = PROPS.tree.c ??= {}; const q = p[s % 7] ??= (() => { const P = new Path2D(); B2.tree(P, rough(s % 7 + 2), 0, 0, -PI / 2 + (s % 3 - 1) * .1, 76, 10, 5); return P; })(); g.save(); g.translate(x, y + 2); g.fillStyle = I; g.fill(q); g.restore(); },
-  hang: (x, y, I, A, t) => { const a = Math.sin(t * .8 + x) * .08; g.save(); g.translate(x, y); g.rotate(a); line(0, -120, 0, 0, 4, I); bellShape(0, 60, 36, I, A); g.restore(); },
+  hang: (x, y, I, A, t) => { const a = Math.sin(t * .8 + x) * .08; g.save(); g.translate(x, y); g.rotate(a); bellShape(0, 60, 36, I, A); g.restore(); },
   banner: (x, y, I, A, t) => { line(x - 24, y, x + 24, y, 5, I); const w = Math.sin(t * 1.6 + x) * 5; poly([[x - 20, y], [x + 20, y], [x + 20 + w, y + 96], [x + w, y + 78], [x - 20 + w, y + 100]], A); disc(x + w * .4, y + 38, 9, I); },
   barrel: (x, y, I, A) => { g.fillStyle = I; g.beginPath(); g.moveTo(x - 15, y); g.quadraticCurveTo(x - 22, y - 22, x - 15, y - 44); g.lineTo(x + 15, y - 44); g.quadraticCurveTo(x + 22, y - 22, x + 15, y); g.fill(); line(x - 18, y - 12, x + 18, y - 12, 2, A); line(x - 18, y - 32, x + 18, y - 32, 2, A); },
   shelf: (x, y, I, A, t, s) => { g.fillStyle = I; g.fillRect(x - 46, y - 128, 92, 128); g.fillStyle = css(mix(PAL.land, PAL.sky1, .3)); for (let q = 0; q < 3; q++) g.fillRect(x - 40, y - 122 + q * 41, 80, 35); for (let q = 0; q < 3; q++) for (let i = 0; i < 9; i++) { const h = 20 + (i * 7 + q * 5 + s) % 13; g.fillStyle = (i * 3 + q + s) % 5 === 0 ? A : I; g.fillRect(x - 38 + i * 8.6, y - 87 + q * 41 - h, 7, h); } },
   crystal: (x, y, I, A, t, s) => { for (let i = -1; i < 2; i++) { const l = 44 + (s * 13 + i * 9) % 30, a = i * .4, X = x + i * 10 + Math.sin(a) * l, Y = y - Math.cos(a) * l; poly([[x + i * 9 - 9, y], [X - 7, Y + 12], [X, Y], [X + 7, Y + 11], [x + i * 9 + 9, y]], i ? I : css(mix(PAL.acc, PAL.bone, .3))); } },
   shroom: (x, y, I, A, t, s) => { const h = 34 + s % 4 * 14; line(x, y, x + 3, y - h, 7, I); g.fillStyle = I; g.beginPath(); g.moveTo(x - 27, y - h + 5); g.quadraticCurveTo(x + 2, y - h - 36, x + 32, y - h + 5); g.closePath(); g.fill(); for (const [a, b] of [[-9, -8], [5, -15], [16, -5]]) disc(x + a, y - h + b, 3.6, A); },
   skull: (x, y, I, A) => { const B = css(PAL.bone); g.fillStyle = B; g.beginPath(); g.ellipse(x, y - 20, 23, 20, 0, 0, TAU); g.fill(); g.fillRect(x - 2, y - 12, 21, 12); disc(x + 8, y - 20, 6, I); for (let i = 0; i < 3; i++) line(x + 3 + i * 6, y - 8, x + 3 + i * 6, y, 1.8, I); },
-  cage: (x, y, I, A, t) => { const a = Math.sin(t * .7 + x) * .06; g.save(); g.translate(x, y); g.rotate(a); line(0, -200, 0, 0, 3, I); for (let i = -2; i < 3; i++) line(i * 11, 6, i * 13, 74, 3, I); line(-27, 74, 27, 74, 5, I); poly([[-24, 8], [0, -10], [24, 8]], I); g.restore(); },
-  chain: (x, y, I) => { g.setLineDash([11, 6]); line(x, y - 260, x + Math.sin(S.time + x) * 4, y + 50, 6, I); g.setLineDash([]); },
+  cage: (x, y, I, A, t) => { const a = Math.sin(t * .7 + x) * .06; g.save(); g.translate(x, y); g.rotate(a); for (let i = -2; i < 3; i++) line(i * 11, 6, i * 13, 74, 3, I); line(-27, 74, 27, 74, 5, I); poly([[-24, 8], [0, -10], [24, 8]], I); g.restore(); },
+  chain: (x, y, I) => { g.setLineDash([11, 6]); line(x, y - 6, x + Math.sin(S.time + x) * 4, y + 50, 6, I); g.setLineDash([]); },
   candles: (x, y, I, A, t, s) => { for (let i = 0; i < 4; i++) { const h = 12 + (i * 11 + s * 5) % 23, X = x - 19 + i * 12; g.fillStyle = css(PAL.bone); g.fillRect(X, y - h, 8, h); poly([[X + 1, y - h], [X + 4, y - h - 12 - 3 * Math.sin(t * 11 + i)], [X + 7, y - h]], css(PAL.fire)); } },
   flower: (x, y, I, A, t, s) => { for (let i = 0; i < 3; i++) { const h = 24 + (i * 17 + s * 7) % 30, X = x - 14 + i * 14, w = Math.sin(t * 1.4 + i + x) * 4; line(X, y, X + w, y - h, 2.4, I); for (let q = 0; q < 5; q++) disc(X + w + Math.cos(q * 1.26) * 5.4, y - h + Math.sin(q * 1.26) * 5.4, 4.4, A); disc(X + w, y - h, 3, css(PAL.bone)); } },
   rib: (x, y, I, A, t, s) => { const d = s % 2 ? 1 : -1; for (let i = 0; i < 4; i++) { const X = x + i * 44, h = 130 - Math.abs(i - 1.5) * 18; g.fillStyle = i % 2 ? I : css(mix(PAL.land, PAL.bone, .22)); g.beginPath(); g.moveTo(X, y); g.bezierCurveTo(X + d * 40, y - h * .5, X + d * 18, y - h, X - d * 30, y - h * 1.05); g.bezierCurveTo(X + d * 8, y - h * .9, X + d * 23, y - h * .5, X - d * 11, y); g.fill(); } },
@@ -144,9 +85,15 @@ function drawLight() {
 }
 let vig = null, vigW = 0;
 function vignette() { if (!vig || vigW !== view.w) { vigW = view.w; vig = g.createRadialGradient(view.w / 2, 340, 260, view.w / 2, 360, view.w * .72); vig.addColorStop(0, 'rgba(10,3,8,0)'); vig.addColorStop(1, 'rgba(10,3,8,.46)'); } g.fillStyle = vig; g.fillRect(0, 0, view.w, 720); }
-function foreground(R) { // blurred-looking shapes that pass in front of the camera
-  const k = R.reg.tex; g.save(); g.translate(view.w / 2 - cam.x * 1.45 * cam.z, clamp((R.bot - 60 - cam.y) * cam.z * 1.3 + cam.p, 560, 1400)); g.scale(1.3, 1.3); g.fillStyle = css(mix(PAL.land, [0, 0, 0], .35), .93);
-  const n0 = Math.floor((cam.x * 1.45 * cam.z - view.w) / 1.3 / 260), n1 = n0 + Math.ceil(view.w * 2.2 / 1.3 / 260);
-  for (let i = n0; i <= n1; i++) { const s = Math.abs(i * 7919 % 13), x = i * 260 + s * 9; if (s % 3 === 0) continue; g.beginPath(); if (k === 'grass' || k === 'rose' || k === 'moss') for (let q = 0; q < 8; q++) { const h = 50 + (q * 31 + s * 13) % 80, w = Math.sin(S.time * 1.2 + q + i) * 9; g.moveTo(x + q * 15, 150); g.quadraticCurveTo(x + q * 15 + 2, 90 - h * .3, x + q * 15 + w + (q - 4) * 5, 90 - h); g.quadraticCurveTo(x + q * 15 + 14, 90 - h * .3, x + q * 15 + 17, 150); } else if (k === 'crystal' || k === 'glass' || k === 'snow') for (let q = 0; q < 3; q++) { g.moveTo(x + q * 38, 150); g.lineTo(x + q * 34 + 12, 60 - (q * 37 + s * 9) % 70); g.lineTo(x + q * 38 + 40, 150); } else { g.moveTo(x, 150); g.lineTo(x + 12, 96 - s * 3); g.lineTo(x + 62, 80 - s * 2); g.lineTo(x + 112, 104); g.lineTo(x + 132, 150); } g.fill(); }
+function foreground(R) { // dark shapes that pass in front of the camera, low and high
+  const k = R.reg.tex, z = cam.z, D = 1.42, soft = SOFT.has(k), n0 = Math.floor((cam.x * D * z - view.w) / 560), n1 = n0 + Math.ceil(view.w * 2.4 / 560), dark = mix(PAL.land, [0, 0, 0], .45); g.save(); g.translate(view.w / 2 - cam.x * D * z, 0); g.fillStyle = css(dark, .95);
+  const base = clamp((R.bot - 60 - cam.y) * z * 1.3 + cam.p, 600, 1500);
+  for (let i = n0; i <= n1; i++) { const s = Math.abs(i * 7919 % 17), x = i * 560 + s * 17, P = new Path2D(); if (s % 3) {
+      if (soft) for (let q = 0; q < 11; q++) { const h = 60 + (q * 31 + s * 13) % 120, w = Math.sin(S.time * 1.1 + q + i) * 12, X = x + q * 19; P.moveTo(X, base + 200); P.quadraticCurveTo(X + 2, base + 90 - h * .4, X + w + (q - 5) * 9, base + 90 - h); P.quadraticCurveTo(X + 16, base + 90 - h * .3, X + 21, base + 200); }
+      else if (k === 'crystal' || k === 'glass' || k === 'snow') for (let q = 0; q < 4; q++) { const h = 60 + (q * 47 + s * 19) % 110; poly2(P, [x + q * 46, base + 200, x + q * 42 + 10, base + 80 - h, x + q * 46 + 56, base + 200]); }
+      else if (k === 'plank' || k === 'velvet' || k === 'thread' || k === 'gear') { P.rect(x, base - 20 - s * 5, 34, 400); P.rect(x + 150, base + 10 - s * 3, 34, 400); P.rect(x - 60, base + 50 - s * 3, 330, 20); }
+      else poly2(P, [x, base + 200, x + 14, base + 60 - s * 5, x + 80, base + 34 - s * 4, x + 170, base + 60 - s * 2, x + 230, base + 200]); }
+    if (s % 4 === 1 && !R.d.roof) { const X = x + 260, y = -60 - clamp((cam.y - R.top - 700) * .3, 0, 300); if (soft) for (let q = 0; q < 6; q++) { const l = 90 + (q * 37 + s * 11) % 140, w = Math.sin(S.time * .8 + q + i) * 14; P.moveTo(X + q * 26, y); P.quadraticCurveTo(X + q * 26 + w, y + l * .7, X + q * 26 + w * 1.6, y + l + 40); P.quadraticCurveTo(X + q * 26 + w + 12, y + l * .6, X + q * 26 + 12, y); } }
+    g.fill(P); }
   g.restore();
 }
