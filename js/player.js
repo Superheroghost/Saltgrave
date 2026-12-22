@@ -57,7 +57,7 @@ function tryActions(p, late) { // late = cancelling the end of a swing
 }
 function tickPlayer(dt) {
   const p = S.p, B = foe(); let want = p0.idle, k = 14, vx = 0, r = 0; const free = S.mode === 'play' || S.mode === 'fight', W = wep(); p.rig.wl = W.wl;
-  p.inv -= dt; p.delay -= dt; p.drop -= dt; p.coyote -= dt; p.kick -= dt; p.float -= dt; p.favour -= dt; p.whet -= dt; p.bark -= dt; p.shown += (p.hp - p.shown) * Math.min(1, dt * 3);
+  p.inv -= dt; p.delay -= dt; p.drop -= dt; p.coyote -= dt; p.kick -= dt; p.float -= dt; p.favour -= dt; p.whet -= dt; p.shell -= dt; p.bark -= dt; p.shown += (p.hp - p.shown) * Math.min(1, dt * 3);
   if (p.delay <= 0 && p.state !== 'heavy') p.sta = Math.min(p.maxSta, p.sta + dt * 46 * stat('regen'));
   if (free && p.state !== 'dead') { hook('tick', dt); if (p.bread && p.moss > 0) { const n = Math.min(p.moss, dt * 10); p.moss -= n; heal(n, true); } else p.bread = 0; }
   if (S.p !== p) return;
@@ -130,6 +130,7 @@ function drawPlayer(p = S.p, o = {}) { // also draws the Revenants you meet
   g.restore(); sheet(p.coat, I, 6); enter(p);
   limb(J.hx, J.hy, 6.4, J.f.mx, J.f.my, 4.8, I); limb(J.f.mx, J.f.my, 4.8, J.f.x, J.f.y - 3, 3.2, I); limb(J.f.x, J.f.y - 3, 3.2, J.f.x + 10, J.f.y - 2, 2.4, I);
   limb(J.hx, J.hy, 8, J.nx, J.ny + 7, 9.5, I);
+  if (p.shell > 0) { g.globalAlpha = Math.min(.5, p.shell); bellShape(0, 4, 58, css(PAL.acc), css(PAL.bone)); g.globalAlpha = 1; }
   const ch = p.state === 'heavy' && p.charge > .1; if (p.state !== 'sit') drawWeapon(look, J, ch ? css(PAL.acc) : p.art >= 100 ? css(mix(PAL.bone, PAL.acc, .5 + .5 * Math.sin(S.time * 7))) : p.whet > 0 ? css(PAL.fire) : null);
   limb(J.sx, J.sy, 5, J.a.mx, J.a.my, 4, I); limb(J.a.mx, J.a.my, 4, J.a.x, J.a.y, 3.6, I);
   g.translate(J.nx, J.ny); g.rotate(J.head);

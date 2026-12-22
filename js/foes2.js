@@ -50,6 +50,8 @@ const HOLD2 = {
   flag: (at, u, I, A, B) => { line(...at(-30), ...at(92), 3 * u, I); const w = Math.sin(S.time * 4) * 5; poly([at(90, 0), at(86, 40 + w), at(68, 30 - w), at(52, 38 + w), at(50, 0)], A); },
   bell: (at, u, I, A, B) => { const [x, y] = at(16); line(...at(0), x, y, 2.4 * u, I); bellShape(x, y + 22 * u, 13 * u, A, I); },
   wrench: (at, u, I, A, B) => { line(...at(-8), ...at(48), 6 * u, I); g.strokeStyle = B; g.lineWidth = 6 * u; g.beginPath(); g.arc(...at(58), 10 * u, 1, 5.6); g.stroke(); },
+  broom: (at, u, I, A, B) => { line(...at(-34), ...at(70), 3 * u, I); for (let i = -5; i < 6; i++) line(...at(68), ...at(92 - Math.abs(i) * 1.6, i * 5), 2.2 * u, i % 2 ? I : A); line(...at(66, -7), ...at(66, 7), 4 * u, B); },
+  sun: (at, u, I, A, B) => { poly([at(4, 7), at(66, 9), at(92), at(66, -9), at(4, -7)], B); poly([at(8, 3), at(74, 3), at(86), at(74, -3), at(8, -3)], A); for (const s of [-1, 1]) for (const l of [20, 36, 52]) poly([at(l - 5, s * 7), at(l + 4, s * 17), at(l + 6, s * 7)], A); line(...at(-14), ...at(2), 4.4 * u, I); const [x, y] = at(2); g.fillStyle = I; g.beginPath(); g.arc(x, y, 9 * u, 0, TAU); g.fill(); g.fillStyle = A; g.beginPath(); g.arc(x, y, 4.6 * u, 0, TAU); g.fill(); },
   torch: (at, u, I, A, B) => { line(...at(-10), ...at(36), 4 * u, I); const [x, y] = at(44); for (const [r, c] of [[11, css(PAL.fire)], [6, A]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - r * u, y); g.quadraticCurveTo(x - r * u * .5, y - r * 2 * u, x + Math.sin(S.time * 12) * 3, y - r * 2.6 * u); g.quadraticCurveTo(x + r * u, y - r * u, x + r * u, y); g.arc(x, y, r * u, 0, PI); g.fill(); } },
 };
 

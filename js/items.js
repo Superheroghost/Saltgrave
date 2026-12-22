@@ -188,6 +188,6 @@ function drawWeapon(look, J, gl) {
     case 'chain': case 'lure': { g.setLineDash([7, 4]); line(...at(0), ...at(L * .9), 3.6, I); g.setLineDash([]); if (look === 'lure') { g.fillStyle = gl || A; g.beginPath(); g.arc(...at(L), 8, 0, TAU); g.fill(); } else poly([at(L * 1.05), at(L * .92, 9), at(L * .7, 4), at(L * .7, -4), at(L * .92, -9)], B); break; }
     case 'claw': case 'teeth': for (const h of [J.a, J.b]) for (const s of [-5, 0, 5]) line(h.x - Y * s, h.y + X * s, h.x + X * L * .8 - Y * s * 1.4, h.y + Y * L * .8 + X * s * 1.4, 2.8, look === 'teeth' && !gl ? A : B); break;
     case 'first': poly([at(0, 3.4), at(L * .8, 5), at(L), at(L * .8, -5), at(0, -3.4)], I); poly([at(4, 1.4), at(L * .92), at(4, -1.4)], gl || A); hilt(9); break;
-    default: poly([at(0, 2.6), at(L - 9, 2), at(L), at(L - 9, -2), at(0, -2.6)], B); hilt();
+    default: if (look[0] === '+') { const k = L / 80, q = HOLD2[look.slice(1)]; q((l, s = 0) => at(l * k, s * k), k, I, gl || A, B); break; } poly([at(0, 2.6), at(L - 9, 2), at(L), at(L - 9, -2), at(0, -2.6)], B); hilt();
   }
 }
