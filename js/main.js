@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id), canvas = $('game');
 g = canvas.getContext('2d');
 const S = { run: 'story', mode: 'title', modeT: 0, time: 0, stop: 0, slow: 0, red: 0, flash: 0, fade: 0, inv: 0, arena: true, room: null, shots: [], foes: [], bosses: [], boss: null, motes: [], slain: new Set(), diff: 'true', hitsTaken: 0, parries: 0, kills: 0, paused: false, pk: 0, p: null, tier: 0, step: 'dry', calmFx: matchMedia('(prefers-reduced-motion: reduce)').matches };
-const KEY = 'saltgrave2', TIERS = { shore: 0, bell: 1, marsh: 2, warren: 3, wreck: 3, storm: 3, salt: 4, kiln: 5, kelp: 5, ink: 5, glass: 5, frost: 6, bone: 7, garden: 8, court: 8, deep: 9 };
+const KEY = 'saltgrave2', TIERS = { shore: 0, bell: 1, marsh: 2, warren: 3, wreck: 3, storm: 3, salt: 4, kiln: 5, kelp: 5, ink: 5, glass: 5, frost: 6, bone: 7, garden: 8, court: 8, deep: 9, vesper: 4, autumn: 5, moor: 6, loom: 6, coral: 6, opera: 7, gear: 7, white: 8 };
 const NEW = () => ({ v: 1, room: 'shore0', lamp: null, salt: 0, wake: null, st: { vigor: 0, grit: 0, edge: 0, tide: 0 }, weps: { grave: 0 }, wep: 'grave', charms: [], worn: [], notch: 3, arts: ['tide'], art: 'tide', pow: {}, bag: { knife: 5, bread: 2 }, quick: 'knife', ore: 0, hearts: 0, flasks: 3, brew: 0, seeds: 0, wicks: 0, fish: 0, fl: {}, seen: {}, maps: {}, lit: {}, read: {}, beast: {}, slainB: {}, talk: {}, feats: {}, bought: {}, deaths: 0, parries: 0, time: 0, ng: 0, done: 0, diff: 'true', lastReg: '' });
 let SV = NEW(), SET = { vol: .8, mvol: .8, shake: 1, binds: {}, ends: [] }, FILE = { slots: [null, null, null] }, slot = 0;
 const clean = o => { // accept only what this version knows, so an old or edited file cannot break the game
@@ -48,9 +48,10 @@ function loadRoom(id, key, at) {
   for (const p of R.planks) if (p.flag && SV.fl[p.flag]) p.y = p.y0 - 80;
   const e = key && R.exits[key], o = S.p, x = at ? at.x : e ? e.side === 'L' ? 60 : e.side === 'R' ? R.w - 60 : e.x : 180, y = at ? at.y : e ? e.y : (surface(R, x, hy(20))?.y ?? FLOOR), face = e ? e.side === 'R' ? -1 : 1 : 1;
   if (!o || o.state === 'dead') S.p = makePlayer(x, y); else { Object.assign(o, { x, y, vx: 0, vy: 0, state: 'free', seq: null, step: null, inv: .6 }); [...o.scarf, ...o.coat].forEach(r => r.fresh = true); } S.p.face = face; S.p.ground = true; S.p.safe = { x, y };
+  paintRoom(R);
   if (!boss) for (const f of R.foes) if (!S.slain.has(f.key)) S.foes.push(makeFoe(f.id, f.x, f.y, f));
   for (const o of R.objs) { o.gone = 0; } if (SV.wake?.room === id) R.objs.push({ k: 'wake', x: SV.wake.x, y: SV.wake.y, v: [] });
-  paintRoom(R); cam.x = x; cam.y = S.arena ? 600 : y - 60; cam.p = S.arena ? 600 : 440; cam.z = 1; camClamp(1); if (!S.arena && view.k > 0) { const keep = g; g = lg; lg.canvas.width = 2; for (const L of ['M', 'F']) drawTiles(R, L); g = keep; }
+  cam.x = x; cam.y = S.arena ? 600 : y - 60; cam.p = S.arena ? 600 : 440; cam.z = 1; camClamp(1); if (!S.arena && view.k > 0) { const keep = g; g = lg; lg.canvas.width = 2; for (const L of ['M', 'F']) drawTiles(R, L); g = keep; }
   if (SV.lastReg !== reg || !SV.seen[id]) { if (SV.lastReg !== reg) banner(R.reg.n, R.reg.sub, 1); } S.regNow = reg; SV.lastReg = reg; SV.seen[id] = 1; SV.room = id; audio.bed(R.reg.bed); checkFeats();
   if (boss) { S.p.y = FLOOR; S.p.x = key === 'b' ? ARENA - 420 : 420; S.p.face = key === 'b' ? -1 : 1; const f = key === 'b' ? 1 : -1, b = S.boss = makeFoe(boss, key === 'b' ? 470 : 1130, FLOOR, { face: f }); S.bosses = [b]; for (const w of LORDS[boss].with || []) S.bosses.push(makeFoe(w, key === 'b' ? 280 : 1330, FLOOR, { face: f })); S.foes = [...S.bosses]; const L = LORDS[boss]; S.dmgIn *= L.m || 1; for (const q of S.bosses) q.hp = q.shown = q.maxHp = Math.round(q.maxHp * (L.h || 1)); cam.x = b.x; big = null; setMode('intro'); } else setMode('play');
 }
@@ -95,7 +96,7 @@ function simulate(dt) {
   if (S.tr) { S.tr.t += dt; if (S.tr.t > .24) { const q = S.tr; loadRoom(q.id, q.key, q.at); S.tr = null; S.fadeIn = 1; store(); } return; }
   if (S.warp) { const q = S.warp; S.warp = null; S.slain.clear(); if (q) { const [a, b, c] = lamp0(); go(a, b, c); } }
   const two = S.bosses.some(b => b.phase === 2 && b.phT > .8); S.pk += ((two ? 1 : 0) - S.pk) * Math.min(1, dt * (two ? 5 : 3)); S.inv = S.room.d.r === 'deep' || (S.room.d.r === 'court' && S.pk > .5) ? 1 : 0;
-  const p = S.p; for (const b of S.foes) tickFoe(b, dt); S.foes = S.foes.filter(b => b.def.boss || b.state !== 'dead' || b.deadT < 1.1); tickPlayer(dt); if (S.mode === 'title') return; tickShots(dt); tickFx(dt);
+  tickRoom(dt); const p = S.p; for (const b of S.foes) tickFoe(b, dt); S.foes = S.foes.filter(b => b.def.boss || b.state !== 'dead' || b.deadT < 1.1); tickPlayer(dt); if (S.mode === 'title') return; tickShots(dt); tickFx(dt);
   for (let i = S.motes.length - 1; i >= 0; i--) { const m = S.motes[i]; m.t += dt; if (m.t > .45) { const a = Math.atan2(p.y - 45 - m.y, p.x - m.x), v = 500 + m.t * 900; m.vx = Math.cos(a) * v; m.vy = Math.sin(a) * v; } else m.vy += 900 * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.t > .45 && Math.hypot(p.x - m.x, p.y - 45 - m.y) < 26 || m.t > 3) { S.motes.splice(i, 1); if (i % 3 === 0) sfx('salt', .16, 1.3); } }
   S.near = null; S.call = (S.call ?? 5) - dt; if (S.call < 0) { S.call = rnd(5, 13); const c = CALLS[S.room.d.r]; if (c && S.mode === 'play') { const [k, v, r] = pick(c); sfx(k, v * rnd(.6, 1), r * rnd(.9, 1.12), p.x + rnd(-700, 700)); } }
   if ((S.mode === 'play') && p.state !== 'dead') {

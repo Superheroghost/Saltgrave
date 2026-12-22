@@ -1,8 +1,8 @@
 // Packs fonts, Earshot sounds and scripts into one offline file: Saltgrave.html
 const fs = require('node:fs'), cp = require('node:child_process'), path = require('node:path'); process.chdir(__dirname);
-const files = ['core', 'rig', 'items', 'world', 'room', 'player', 'combat', 'foes', 'bosses', 'bosses2', 'map1', 'map2', 'map3', 'story', 'scene', 'paint', 'main', 'ui'];
+const files = ['core', 'rig', 'items', 'world', 'room', 'player', 'combat', 'foes', 'foes2', 'bosses', 'bosses2', 'map1', 'map2', 'map3', 'story', 'scene', 'paint', 'main', 'ui'];
 if (!fs.existsSync('assets/sfx.js') || process.argv.includes('--sounds')) {
-  const cues = {}, dirs = ['rendered', 'rendered2', 'rendered3']; let base = 0;
+  const cues = {}, dirs = ['rendered', 'rendered2', 'rendered3', 'rendered4']; let base = 0;
   for (const d of dirs) { // three Earshot batches joined end to end; later batches replace stand-ins from earlier ones
     const list = JSON.parse(fs.readFileSync(d + '/manifest.json')).sounds, { sprite } = JSON.parse(fs.readFileSync(d + '/sfx.json')), fresh = {};
     for (const s of list) { if (!s.ok || !sprite[s.name]) { console.warn('skipped', s.name); continue; } let [a, l] = sprite[s.name].map(v => v / 1000); const role = s.name.replace(/_\d+$/, ''); if (role === 'roar') { a += 2.7; l = 2.4; } (fresh[role] ??= []).push([+(base + a).toFixed(4), +l.toFixed(4)]); }

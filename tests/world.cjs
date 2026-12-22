@@ -10,7 +10,7 @@ const mkCtls = POW => {
     ctls.push({ dir: () => 0, jump: 1 }); if (POW.feather) ctls.push({ dir: () => 0, jump: 1, dbl: .32 });
     return ctls; }, DROPS = [{ dir: () => 0, drop: 1 }, { dir: t => 1, drop: 1 }, { dir: t => -1, drop: 1 }];
 if (!isMainThread) {
-  const { ROOMS, buildRoom, moveBody, S, SV, POW, T } = new Function(src + ';return {ROOMS,buildRoom,moveBody,S,SV,POW,T}')(), DT = 1 / 60;
+  const { ROOMS, buildRoom: build0, moveBody, inUp, S, SV, POW, T } = new Function(src + ';return {ROOMS,buildRoom,moveBody,inUp,S,SV,POW,T}')(), buildRoom = id => { const R = build0(id); for (const s of [...R.planks]) if (s.mv) for (const q of [.25, .5, .75, 1]) R.planks.push({ ...s, x: s.mv.x + s.mv.dx * q, y: s.mv.y + s.mv.dy * q }); return R; }, DT = 1 / 60;
   const explore = ({ id, entry, pow, fl }) => {
     for (const k in POW) delete POW[k]; for (const k of pow) POW[k] = 1; SV.fl = { ...fl }; const R = S.room = buildRoom(id), d = R.d, out = { id, entry, exits: new Set(), objs: new Set(), fl: {}, stuck: [], n: 0 }; let changed = true, edges;
     if (d.arena) { Object.keys(R.exits).forEach(k => out.exits.add(k)); R.objs.forEach((o, i) => out.objs.add(i)); return { ...out, exits: [...out.exits], objs: [...out.objs], arena: d.arena }; }
@@ -19,12 +19,12 @@ if (!isMainThread) {
     const see = (e, g) => { for (const [o, i] of goals) { const X = Math.abs(o.x - e.x), Y = Math.abs(o.y - e.y); if (o.k === 'item' ? X < 30 && Y < 74 : g && X < 62 && Y < 40) out.objs.add(i); } for (const k in R.exits) { const q = R.exits[k]; if (q.side === 'D') { if (g && Math.abs(q.x - e.x) < 62 && Math.abs(q.y - e.y) < 40) { out.exits.add(k); return k; } } else if ((q.side === 'L' ? e.x < 10 : e.x > R.w - 10) && e.y < q.y + 30 && e.y > q.y - 190) { out.exits.add(k); return k; } } };
     const nearCrack = e => { for (const c of R.cracks) if (!SV.fl[c.crack] && c.h >= c.w && POW.weight && e.x > c.x - 70 && e.x < c.x + c.w + 70 && e.y > c.y && e.y - 72 < c.y + c.h) { if (hits(c)) { SV.fl[c.crack] = out.fl[c.crack] = 1; changed = true; } } }, hits = c => SIDE;
     const run = (n, ctl) => { // one macro move from a standing spot to the next landing
-      const e = { x: n.x, y: n.y, vy: 0, ground: true, drop: 0 }; let t = 0, air = false, jumps = 0, dashes = 0, dash = 0, kick = 0, kd = 0, exit = null, dd = 0; if (ctl.drop) { e.drop = .22; e.y += 5; air = true; } if (ctl.jump) { e.vy = -770; air = true; }
-      while (t < 5) {
+      const e = { x: n.x, y: n.y, vy: 0, ground: true, drop: 0 }; let t = 0, air = false, jumps = 0, dashes = 0, dash = 0, kick = 0, kd = 0, exit = null, dd = 0, pops = 0; if (ctl.drop) { e.drop = .22; e.y += 5; air = true; } if (ctl.jump) { e.vy = -770; air = true; }
+      while (t < 7) {
         t += DT; e.drop -= DT; kick -= DT; let dir = ctl.dir(t, e); if (ctl.climb && kick > 0) dir = kd; let vx = kick > 0 ? kd * 380 : dir * 292;
         if (dash > 0) { dash -= DT; vx = dd * 840; e.vy = 0; } else { if (ctl.short && e.vy < -300) e.vy += 2200 * DT; if (POW.claw && e.wall && dir === e.wall && e.vy > -120 && air) { e.vy = Math.min(e.vy, 120); jumps = 0; if (ctl.climb) { e.vy = -730; kick = .17; kd = -e.wall; dashes = 0; } } e.vy = Math.min(1250, e.vy + 2150 * DT); }
         if (air && ctl.dbl && POW.feather && !jumps && t > ctl.dbl) { jumps = 1; e.vy = -710; } if (air && ctl.dash && POW.step && !dashes && t > ctl.dash && ctl.dir(t, e)) { dashes = 1; dash = .2; dd = ctl.dir(t, e); }
-        const was = e.ground; e.plank = e.bump = false; moveBody(e, vx * DT, e.vy * DT); e.x = Math.max(4, Math.min(R.w - 4, e.x)); if (e.bump) e.vy = Math.max(0, e.vy); if (SIDE) nearCrack(e); if (inPit(e) || e.y > R.bot + 800) return null; exit = see(e, e.ground) || exit;
+        if (air && inUp(R, e)) { e.vy = Math.max(e.vy - 5400 * DT, -400); jumps = dashes = 0; } const was = e.ground, vy0 = e.vy; e.plank = e.bump = false; moveBody(e, vx * DT, e.vy * DT); if (e.ground && e.floor?.sp && vy0 > 60) { e.ground = false; e.vy = -1180; jumps = dashes = 0; air = true; if (++pops > 3) return null; } e.x = Math.max(4, Math.min(R.w - 4, e.x)); if (e.bump) e.vy = Math.max(0, e.vy); if (SIDE) nearCrack(e); if (inPit(e) || e.y > R.bot + 800) return null; exit = see(e, e.ground) || exit;
         if (e.ground) { e.vy = 0; if (POW.weight && e.floor?.crack && !SV.fl[e.floor.crack]) { SV.fl[e.floor.crack] = out.fl[e.floor.crack] = 1; changed = true; } if (air || Math.abs(e.x - n.x) >= 20 || t > .3) return { x: e.x, y: e.y, plank: e.plank, exit }; } else air = true;
       } return null; };
     const ctls = mkCtls(POW);

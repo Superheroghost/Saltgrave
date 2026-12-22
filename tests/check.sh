@@ -1,2 +1,2 @@
 # joins every script and checks syntax and clashing names, then builds
-cat js/{core,rig,items,world,room,player,combat,foes,bosses,bosses2,map1,map2,map3,story,scene,paint,main,ui}.js > tests/out/all.js && node --check tests/out/all.js && node build.cjs || exit 1
+cat js/{core,rig,items,world,room,player,combat,foes,foes2,bosses,bosses2,map1,map2,map3,story,scene,paint,main,ui}.js > tests/out/all.js && node --check tests/out/all.js && node build.cjs || exit 1

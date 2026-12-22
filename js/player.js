@@ -57,7 +57,7 @@ function tryActions(p, late) { // late = cancelling the end of a swing
 }
 function tickPlayer(dt) {
   const p = S.p, B = foe(); let want = p0.idle, k = 14, vx = 0, r = 0; const free = S.mode === 'play' || S.mode === 'fight', W = wep(); p.rig.wl = W.wl;
-  p.inv -= dt; p.delay -= dt; p.drop -= dt; p.coyote -= dt; p.kick -= dt; p.favour -= dt; p.whet -= dt; p.bark -= dt; p.shown += (p.hp - p.shown) * Math.min(1, dt * 3);
+  p.inv -= dt; p.delay -= dt; p.drop -= dt; p.coyote -= dt; p.kick -= dt; p.float -= dt; p.favour -= dt; p.whet -= dt; p.bark -= dt; p.shown += (p.hp - p.shown) * Math.min(1, dt * 3);
   if (p.delay <= 0 && p.state !== 'heavy') p.sta = Math.min(p.maxSta, p.sta + dt * 46 * stat('regen'));
   if (free && p.state !== 'dead') { hook('tick', dt); if (p.bread && p.moss > 0) { const n = Math.min(p.moss, dt * 10); p.moss -= n; heal(n, true); } else p.bread = 0; }
   if (S.p !== p) return;
@@ -69,7 +69,7 @@ function tickPlayer(dt) {
       const dir = free || S.mode === 'won' ? heading() : 0; vx = dir * 292 * stat('spd'); if (p.kick > 0) vx = p.kickDir * 380;
       if (S.arena && B && Math.abs(B.x - p.x) < 520) { if (Math.abs(B.x - p.x) > 12) p.face = Math.sign(B.x - p.x); if (dir && dir !== p.face) vx *= .82; } else if (dir && !(p.kick > 0)) p.face = dir;
       if (!p.ground) {
-        want = p.vy < 60 ? p0.jump : p0.fall; if (p.vy < -300 && !input.held.jump && !(p.kick > 0)) p.vy += 2200 * dt;
+        want = p.vy < 60 ? p0.jump : p0.fall; if (p.vy < -300 && !input.held.jump && !(p.kick > 0) && !(p.sprung > 0) && !(p.float > 0)) p.vy += 2200 * dt;
         p.cling = !S.arena && pw('claw') && p.wall && dir === p.wall && p.vy > -120 ? p.wall : 0; if (p.cling) { want = p0.cling; k = 30; p.vy = Math.min(p.vy, 120); p.jumps = 0; p.face = p.cling; if (Math.random() < .2) emit(1, { x: p.x + p.cling * 12, y: p.y - 40, v: 60, c: 'dust' }); }
       } else if (dir && !p.wall) {
         p.ph += dt * 11.5 * dir * p.face; const s = Math.sin(p.ph), c = Math.cos(p.ph);
@@ -94,8 +94,10 @@ function tickPlayer(dt) {
     }
   }
   const was = p.ground, vy0 = p.vy; p.vy = Math.min(1250, p.vy + (p.step?.dash ? 0 : 2150) * dt); p.plank = false; p.bump = false;
+  if (!S.arena && !p.ground && S.room.ups.length && p.state !== 'hurt' && !p.step?.plunge && inUp(S.room, p)) { p.vy = Math.max(p.vy - 5400 * dt, -400); p.jumps = p.dashes = 0; p.float = .1; } p.sprung -= dt;
   let mx = vx * dt; if (S.arena) for (const b of S.foes) if (b.state !== 'dead' && b.alpha > .3 && p.state !== 'roll' && p.state !== 'crit' && p.state !== 'art' && p.y > FLOOR - b.rig.H * .6 && b.y > FLOOR - 60) { const m = b.bw + 14, d = p.x - b.x; if (Math.abs(d) < m) mx += (Math.sign(d) || -b.face) * Math.min(m - Math.abs(d), 420 * dt); }
   moveBody(p, mx, p.vy * dt); if (p.bump) p.vy = Math.max(0, p.vy);
+  if (p.ground && p.floor?.sp && vy0 > 60) { p.ground = false; p.vy = -1180; p.sprung = .6; p.jumps = p.dashes = 0; p.coyote = 0; p.floor.pop = 1; if (p.step?.plunge) { p.seq = p.step = null; p.state = 'free'; } sfx('spring', .5, 1, p.x); splash(p.x, 10, 300, p.y); }
   if (p.ground) {
     if (!was && vy0 > 250) {
       splash(p.x, 8, 260, p.y); sfx(S.step, .5, .8);

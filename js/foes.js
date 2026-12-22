@@ -35,7 +35,7 @@ function drawMan(b) {
     case 'great': poly([at(4, 5), at(74, 6), at(88), at(74, -6), at(4, -5)], B); line(...at(4, -12), ...at(4, 12), 3.4 * u, I); line(...at(-14), ...at(4), 3.6 * u, I); break;
     case 'twin': for (const h of [J.a, J.b]) poly([[h.x, h.y - 2 * u], [h.x + J.wx * 40 * u, h.y + J.wy * 40 * u], [h.x, h.y + 3 * u]], B); break;
     case 'fist': break;
-    default: poly([at(0, 3), at(48, 3), at(58), at(48, -3), at(0, -3)], B); line(...at(0, -7), ...at(0, 7), 3 * u, I);
+    default: if (HOLD2[L.hold]) { HOLD2[L.hold](at, u, I, A, B); break; } poly([at(0, 3), at(48, 3), at(58), at(48, -3), at(0, -3)], B); line(...at(0, -7), ...at(0, 7), 3 * u, I);
   }
   limb(J.sx, J.sy, 6 * w, J.a.mx, J.a.my, 4.6 * w, I); limb(J.a.mx, J.a.my, 4.6 * w, J.a.x, J.a.y, 4 * w, I);
   if (L.shield) { const x = J.b.x + 8 * u, y = J.b.y; poly([[x - 5 * u, y - 30 * u], [x + 6 * u, y - 26 * u], [x + 9 * u, y], [x + 5 * u, y + 26 * u], [x - 5 * u, y + 34 * u], [x - 7 * u, y]], I); line(x + 2 * u, y - 24 * u, x + 1 * u, y + 24 * u, 2.4 * u, A); }
@@ -44,6 +44,7 @@ function drawMan(b) {
 }
 function drawHead(k, I, D, A, B, F, b) {
   const E = b.aggro || b.def.boss ? A : B, el = (x, y, a, c, q) => { g.fillStyle = q; g.beginPath(); g.ellipse(x, y, a, c, 0, 0, TAU); g.fill(); };
+  if (HEADS2[k]) return HEADS2[k](I, D, A, B, F, E, el);
   switch (k) {
     case 'hood': poly([[-10, 6], [-15, -10], [-4, -24], [9, -18], [12, -6], [7, 6]], I); el(6, -9, 3, 3.4, E); break;
     case 'helm': poly([[-10, 5], [-11, -14], [0, -24], [11, -15], [12, 4], [4, 9]], I); g.fillStyle = E; g.fillRect(2, -11, 10, 2.6); line(0, -24, -12, -30, 3, A); break;

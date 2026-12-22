@@ -1,0 +1,22 @@
+{"sounds":[
+{"name":"bedgear","want":"a seamless loop of a clock ticking with machinery, 10 seconds"},
+{"name":"bedhall","want":"a seamless loop of room tone in a large hall, 10 seconds"},
+{"name":"bedtown","want":"a seamless loop of a quiet street at night, 12 seconds"},
+{"name":"bedsea","want":"a seamless loop of underwater bubbles, 10 seconds"},
+{"name":"bedleaf","want":"a seamless loop of wind in the trees, 12 seconds"},
+{"name":"spring","want":"a metal spring boing","n":3},
+{"name":"lift","want":"a wooden winch turning","n":2},
+{"name":"crumble","want":"small rocks crumbling","n":3},
+{"name":"sand","want":"a footstep on gravel","n":5},
+{"name":"metal","want":"a footstep on a metal plate","n":5},
+{"name":"leaf","want":"a footstep on dry leaves","n":5},
+{"name":"snip","want":"scissors cutting","n":3},
+{"name":"whip","want":"a whip cracked","n":2},
+{"name":"glasss","want":"a glass breaking","n":2},
+{"name":"fanfare","want":"a short trumpet fanfare"},
+{"name":"applause","want":"a small audience clapping"},
+{"name":"buzz","want":"an insect buzzing past","n":3},
+{"name":"thud","want":"a heavy stone block dropped","n":3},
+{"name":"laugh","want":"an old man laughing"},
+{"name":"crow","want":"a crow cawing","n":2}
+]}

@@ -1,0 +1,667 @@
+{
+ "theme": null,
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "bedgear",
+   "file": "bedgear.wav",
+   "files": [
+    "bedgear.wav"
+   ],
+   "sound": "clock/ticktock",
+   "dur_s": 10.0,
+   "lufs_max": -28.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "bedhall",
+   "file": "bedhall.wav",
+   "files": [
+    "bedhall.wav"
+   ],
+   "sound": "room_tone/quiet",
+   "dur_s": 10.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "bedtown",
+   "file": "bedtown.wav",
+   "files": [
+    "bedtown.wav"
+   ],
+   "sound": "city/street",
+   "dur_s": 12.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "bedsea",
+   "file": "bedsea.wav",
+   "files": [
+    "bedsea.wav"
+   ],
+   "sound": "underwater/deep",
+   "dur_s": 10.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "bedleaf",
+   "file": "bedleaf.wav",
+   "files": [
+    "bedleaf.wav"
+   ],
+   "sound": "wind/trees",
+   "dur_s": 12.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "spring_1",
+   "file": "spring_1.wav",
+   "files": [
+    "spring_1.wav"
+   ],
+   "sound": "jump/spring",
+   "dur_s": 0.708,
+   "lufs_max": -19.2,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "spring_2",
+   "file": "spring_2.wav",
+   "files": [
+    "spring_2.wav"
+   ],
+   "sound": "jump/spring",
+   "dur_s": 0.714,
+   "lufs_max": -19.1,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "spring_3",
+   "file": "spring_3.wav",
+   "files": [
+    "spring_3.wav"
+   ],
+   "sound": "jump/spring",
+   "dur_s": 0.678,
+   "lufs_max": -19.7,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "lift_1",
+   "file": "lift_1.wav",
+   "files": [
+    "lift_1.wav"
+   ],
+   "sound": "door/open",
+   "dur_s": 1.156,
+   "lufs_max": -15.3,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "lift_2",
+   "file": "lift_2.wav",
+   "files": [
+    "lift_2.wav"
+   ],
+   "sound": "door/open",
+   "dur_s": 1.243,
+   "lufs_max": -14.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "crumble_1",
+   "file": "crumble_1.wav",
+   "files": [
+    "crumble_1.wav"
+   ],
+   "sound": "break/rock",
+   "dur_s": 0.775,
+   "lufs_max": -21.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "crumble_2",
+   "file": "crumble_2.wav",
+   "files": [
+    "crumble_2.wav"
+   ],
+   "sound": "break/rock",
+   "dur_s": 0.908,
+   "lufs_max": -20.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "crumble_3",
+   "file": "crumble_3.wav",
+   "files": [
+    "crumble_3.wav"
+   ],
+   "sound": "break/rock",
+   "dur_s": 0.895,
+   "lufs_max": -20.6,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "sand_1",
+   "file": "sand_1.wav",
+   "files": [
+    "sand_1.wav"
+   ],
+   "sound": "step/pebbles",
+   "dur_s": 0.514,
+   "lufs_max": -19.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 6,
+    "of": 9,
+    "recording": "recording 6 of 9"
+   }
+  },
+  {
+   "name": "sand_2",
+   "file": "sand_2.wav",
+   "files": [
+    "sand_2.wav"
+   ],
+   "sound": "step/pebbles",
+   "dur_s": 0.398,
+   "lufs_max": -18.6,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 7,
+    "of": 9,
+    "recording": "recording 7 of 9"
+   }
+  },
+  {
+   "name": "sand_3",
+   "file": "sand_3.wav",
+   "files": [
+    "sand_3.wav"
+   ],
+   "sound": "step/pebbles",
+   "dur_s": 0.605,
+   "lufs_max": -19.5,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 8,
+    "of": 9,
+    "recording": "recording 8 of 9"
+   }
+  },
+  {
+   "name": "sand_4",
+   "file": "sand_4.wav",
+   "files": [
+    "sand_4.wav"
+   ],
+   "sound": "step/pebbles",
+   "dur_s": 0.407,
+   "lufs_max": -19.1,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 9,
+    "of": 9,
+    "recording": "recording 9 of 9"
+   }
+  },
+  {
+   "name": "sand_5",
+   "file": "sand_5.wav",
+   "files": [
+    "sand_5.wav"
+   ],
+   "sound": "step/pebbles",
+   "dur_s": 1.251,
+   "lufs_max": -18.5,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 9,
+    "recording": "recording 3 of 9"
+   }
+  },
+  {
+   "name": "metal_1",
+   "file": "metal_1.wav",
+   "files": [
+    "metal_1.wav"
+   ],
+   "sound": "step/metal",
+   "dur_s": 0.438,
+   "lufs_max": -19.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "metal_2",
+   "file": "metal_2.wav",
+   "files": [
+    "metal_2.wav"
+   ],
+   "sound": "step/metal",
+   "dur_s": 0.438,
+   "lufs_max": -19.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "metal_3",
+   "file": "metal_3.wav",
+   "files": [
+    "metal_3.wav"
+   ],
+   "sound": "step/metal",
+   "dur_s": 0.434,
+   "lufs_max": -20.6,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "metal_4",
+   "file": "metal_4.wav",
+   "files": [
+    "metal_4.wav"
+   ],
+   "sound": "step/metal",
+   "dur_s": 0.432,
+   "lufs_max": -19.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "metal_5",
+   "file": "metal_5.wav",
+   "files": [
+    "metal_5.wav"
+   ],
+   "sound": "step/metal",
+   "dur_s": 0.424,
+   "lufs_max": -19.2,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "leaf_1",
+   "file": "leaf_1.wav",
+   "files": [
+    "leaf_1.wav"
+   ],
+   "sound": "step/leaves",
+   "dur_s": 0.76,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 4,
+    "recording": "recording 2 of 4"
+   }
+  },
+  {
+   "name": "leaf_2",
+   "file": "leaf_2.wav",
+   "files": [
+    "leaf_2.wav"
+   ],
+   "sound": "step/leaves",
+   "dur_s": 0.752,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": false,
+   "member": {
+    "n": 3,
+    "of": 4,
+    "recording": "recording 3 of 4"
+   }
+  },
+  {
+   "name": "leaf_3",
+   "file": "leaf_3.wav",
+   "files": [
+    "leaf_3.wav"
+   ],
+   "sound": "step/leaves",
+   "dur_s": 0.75,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": false,
+   "member": {
+    "n": 4,
+    "of": 4,
+    "recording": "recording 4 of 4"
+   }
+  },
+  {
+   "name": "leaf_4",
+   "file": "leaf_4.wav",
+   "files": [
+    "leaf_4.wav"
+   ],
+   "sound": "step/leaves",
+   "dur_s": 0.755,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": false,
+   "member": {
+    "n": 2,
+    "of": 4,
+    "recording": "recording 2 of 4"
+   }
+  },
+  {
+   "name": "leaf_5",
+   "file": "leaf_5.wav",
+   "files": [
+    "leaf_5.wav"
+   ],
+   "sound": "step/leaves",
+   "dur_s": 0.747,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": false,
+   "member": {
+    "n": 3,
+    "of": 4,
+    "recording": "recording 3 of 4"
+   }
+  },
+  {
+   "name": "snip_1",
+   "file": "snip_1.wav",
+   "files": [
+    "snip_1.wav"
+   ],
+   "sound": "scissors/cut",
+   "dur_s": 1.334,
+   "lufs_max": -15.2,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "snip_2",
+   "file": "snip_2.wav",
+   "files": [
+    "snip_2.wav"
+   ],
+   "sound": "scissors/cut",
+   "dur_s": 1.359,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 3,
+    "recording": "recording 2 of 3"
+   }
+  },
+  {
+   "name": "snip_3",
+   "file": "snip_3.wav",
+   "files": [
+    "snip_3.wav"
+   ],
+   "sound": "scissors/cut",
+   "dur_s": 1.391,
+   "lufs_max": -15.6,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 3,
+    "recording": "recording 3 of 3"
+   }
+  },
+  {
+   "name": "whip_1",
+   "file": "whip_1.wav",
+   "files": [
+    "whip_1.wav"
+   ],
+   "sound": "whip/crack",
+   "dur_s": 0.985,
+   "lufs_max": -17.3,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "whip_2",
+   "file": "whip_2.wav",
+   "files": [
+    "whip_2.wav"
+   ],
+   "sound": "whip/crack",
+   "dur_s": 0.555,
+   "lufs_max": -21.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "glasss_1",
+   "file": "glasss_1.wav",
+   "files": [
+    "glasss_1.wav"
+   ],
+   "sound": "glass/break",
+   "dur_s": 0.776,
+   "lufs_max": -18.7,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 2,
+    "recording": "recording 2 of 2"
+   }
+  },
+  {
+   "name": "glasss_2",
+   "file": "glasss_2.wav",
+   "files": [
+    "glasss_2.wav"
+   ],
+   "sound": "glass/break",
+   "dur_s": 0.747,
+   "lufs_max": -14.3,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "fanfare",
+   "file": "fanfare.wav",
+   "files": [
+    "fanfare.wav"
+   ],
+   "sound": "win/fanfare",
+   "dur_s": 2.902,
+   "lufs_max": -16.0,
+   "loop": false,
+   "ok": true,
+   "pitch": "C5"
+  },
+  {
+   "name": "applause",
+   "file": "applause.wav",
+   "files": [
+    "applause.wav"
+   ],
+   "sound": "applause/audience",
+   "dur_s": 2.936,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "buzz_1",
+   "file": "buzz_1.wav",
+   "files": [
+    "buzz_1.wav"
+   ],
+   "sound": "night/crickets",
+   "dur_s": 20.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "buzz_2",
+   "file": "buzz_2.wav",
+   "files": [
+    "buzz_2.wav"
+   ],
+   "sound": "night/crickets",
+   "dur_s": 20.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "buzz_3",
+   "file": "buzz_3.wav",
+   "files": [
+    "buzz_3.wav"
+   ],
+   "sound": "night/crickets",
+   "dur_s": 20.0,
+   "lufs_max": -30.0,
+   "loop": true,
+   "ok": true
+  },
+  {
+   "name": "thud_1",
+   "file": "thud_1.wav",
+   "files": [
+    "thud_1.wav"
+   ],
+   "sound": "shield/block",
+   "dur_s": 0.858,
+   "lufs_max": -22.1,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "thud_2",
+   "file": "thud_2.wav",
+   "files": [
+    "thud_2.wav"
+   ],
+   "sound": "shield/block",
+   "dur_s": 0.867,
+   "lufs_max": -21.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "thud_3",
+   "file": "thud_3.wav",
+   "files": [
+    "thud_3.wav"
+   ],
+   "sound": "shield/block",
+   "dur_s": 0.868,
+   "lufs_max": -21.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "laugh",
+   "file": "laugh.wav",
+   "files": [
+    "laugh.wav"
+   ],
+   "sound": "laugh/person",
+   "dur_s": 1.833,
+   "lufs_max": -15.8,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 2,
+    "recording": "recording 1 of 2"
+   }
+  },
+  {
+   "name": "crow_1",
+   "file": "crow_1.wav",
+   "files": [
+    "crow_1.wav"
+   ],
+   "sound": "crow/caw",
+   "dur_s": 1.447,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "crow_2",
+   "file": "crow_2.wav",
+   "files": [
+    "crow_2.wav"
+   ],
+   "sound": "crow/caw",
+   "dur_s": 0.405,
+   "lufs_max": -15.3,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 3,
+    "recording": "recording 3 of 3"
+   }
+  }
+ ]
+}

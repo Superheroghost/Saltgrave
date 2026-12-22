@@ -47,7 +47,7 @@ function critLand(p) {
   hurtFoe(b, (b.def.boss ? 92 : 60) * power() * stat('crit'), 0, x, p.y - 60, true); stop(.2); shake(12); S.slow = .35; ring(x, p.y - 60, 170, 'acc', .5, 10); sfx('slam', .9);
 }
 function killFoe(b) {
-  b.hp = 0; b.state = 'dead'; b.deadT = 0; b.seq = b.step = null; b.trail.length = 0; b.glint = null; hook('kill', b); S.kills++;
+  b.hp = 0; b.state = 'dead'; b.deadT = 0; b.seq = b.step = null; b.trail.length = 0; b.glint = null; hook('kill', b); S.kills++; b.def.die?.(b);
   emit(22, { x: b.x, y: b.y - b.rig.H * .45, w: b.bw, h: b.rig.H * .3, v: 320, c: 'ink', r: 7, l: .8 }); sfx('hurt', .7, .6, b.x);
   if (S.run === 'story') { S.slain.add(b.key); SV.beast[b.id] = (SV.beast[b.id] || 0) + 1; const n = Math.round(b.def.salt * S.saltK * (b.elite ? 4 : 1)); for (let i = 0; i < Math.min(14, 4 + n / 12); i++) S.motes.push({ x: b.x, y: b.y - 40, vx: rnd(-260, 260), vy: rnd(-420, -120), t: 0, n: 0 }); getSalt(n, true); if (b.elite) { const k = 'elite:' + b.key; if (!SV.fl[k]) { SV.fl[k] = 1; getOre(1); } } if (b.drop && !SV.fl[b.key]) { SV.fl[b.key] = 1; give(...b.drop); } else if (Math.random() < .05) give(pick(['knife', 'oil', 'bread']), 1, true); checkFeats(); }
 }
@@ -145,6 +145,7 @@ function makeFoe(id, x, y, o = {}) {
   b.maxHp = b.hp = b.shown = Math.round(d.hp * TIER(t) * (o.elite ? 2.1 : 1) * (S.ngK || 1) * (d.boss && S.run === 'story' ? 1.05 : 1)); if (d.second) b.second = Math.round(b.maxHp * d.second / d.hp);
   if (o.elite) { b.rig.H *= 1.16; b.rig.wl *= 1.12; b.poise = d.poise * 1.6; b.spd *= 1.1; }
   if (!S.arena) { const s = surface(S.room, x, y); if (s) { b.y = b.fy = s.y; b.a = s.a + 24; b.b = s.b - 24; } else { b.a = x - 200; b.b = x + 200; } if (d.fly) { b.y = b.fy - d.fly; b.a = Math.max(30, x - 420); b.b = Math.min(S.room.w - 30, x + 420); } } else { b.a = 60; b.b = ARENA - 60; if (d.fly) b.y = FLOOR - d.fly; }
+  if (d.hang && !S.arena && S.room.art) { const up = S.room.ceil(x, b.fy - 40, 900); if (up > 150 && up < 860) { b.hung = b.fy - up + 6; b.y = b.hung + b.rig.H; } } // waits on the ceiling until you are under it
   d.init?.(b); return b;
 }
 function chooseAttack(b) {
@@ -165,6 +166,7 @@ function tickFoe(b, dt0) {
   if (b.glint) { b.glint.t += dt; if (b.glint.t > .42) b.glint = null; }
   if (b.state === 'dead') { b.deadT = (b.deadT || 0) + dt; want = D.dead || D.stag; k = 5; if (D.boss) { b.y = Math.min(b.fy + 400, b.y + (S.modeT > .9 ? 95 * dt : 0)); if (Math.random() < .5) emit(1, { x: b.x + rnd(-1, 1) * b.bw, y: b.fy, a: -PI / 2, v: 220, c: 'spray' }); } else { if (D.fly) b.y = Math.min(b.fy, b.y + 500 * dt); b.alpha = clamp(1.6 - b.deadT * 1.6, 0, 1); } }
   else if (b.state === 'intro') want = D.intro || D.idle;
+  else if (b.hung) { want = D.idle; b.y = b.hung + b.rig.H; if ((dist < 90 && p.y > b.y - 20 && p.y < b.fy + 40) || b.aggro) { b.y = b.hung + b.rig.H; b.hung = 0; b.aggro = true; b.seen = 6; b.state = 'act'; b.last = ''; b.glint = { t: 0, kind: 'w' }; play(b, [{ d: .5, p: D.idle, yTo: D.fly || 0, hit: [-30, 30, -10, 50], dmg: 12 }, { d: .3, p: D.stag }], 'fall'); } }
   else if (b.state === 'patrol') {
     const see = dist < (D.sight || 430) && Math.abs(p.y - b.y) < (D.fly ? 420 : 150) && p.state !== 'dead' && (dx * b.face > 0 || dist < 190); if (see || b.aggro) { b.aggro = true; b.seen = 6; b.state = 'wait'; b.wait = rnd(.25, .6); }
     else if (D.still) want = D.idle; else { b.pt = (b.pt || rnd(3)) - dt; if (b.pt < -3) b.pt = rnd(1.5, 4); if (b.pt < 0) { vx = b.face * D.speed * .4; if (b.x <= b.a + 4 || Math.abs(b.x - b.home) > 220 && (b.x - b.home) * b.face > 0) b.face = b.x > b.home ? -1 : 1; if (b.x >= b.b - 4) b.face = -1; if (b.x <= b.a + 4) b.face = 1; } }
