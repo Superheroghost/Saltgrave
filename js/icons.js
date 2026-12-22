@@ -1,0 +1,107 @@
+'use strict';
+// A small drawing for everything you can own. Each is a motif in a box from -26 to 26, in its own colours.
+const IC = { a: '#ffcf6b', b: '#fff3dc', i: '#1c1015', r: '#e5533d', t: '#6cc3b8', v: '#b48be0', g: '#8fbf6a', s: '#8fa6bd', o: '#f08a3c', n: '#b98a5a', p: '#f29ab0' };
+const arcs = (x, y, r, a, b, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, a, b); g.stroke(); }, bez = (P, w, c, f) => { g.beginPath(); g.moveTo(P[0], P[1]); for (let i = 2; i < P.length; i += 6) g.bezierCurveTo(...P.slice(i, i + 6)); if (f) { g.fillStyle = f; g.fill(); } if (w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.stroke(); } };
+const MOTIF = {
+  ring: (c, d) => { arcs(0, 4, 15, 0, TAU, 6, c); poly([[-8, -13], [0, -22], [8, -13], [0, -6]], d); for (let i = 0; i < 6; i++) disc(Math.cos(i * 1.05 + .6) * 15, 4 + Math.sin(i * 1.05 + .6) * 15, 2, IC.i); },
+  tail: (c, d) => { bez([-20, 14, -10, -24, 10, 24, 20, -14], 8, c); bez([-20, 14, -10, -24, 10, 24, 20, -14], 2, d); disc(20, -14, 4, d); },
+  shellc: (c, d) => { bez([0, 18, -34, 10, -22, -22, 0, -20, 22, -22, 34, 10, 0, 18], 0, 0, c); for (const x of [-14, -7, 0, 7, 14]) line(x * .3, 16, x, -14 + Math.abs(x) * .5, 2, d); },
+  anchor: (c, d) => { line(0, -16, 0, 20, 5, c); arcs(0, -19, 5, 0, TAU, 3.4, c); line(-10, -8, 10, -8, 4, c); arcs(0, 4, 16, .3, PI - .3, 5, c); disc(0, 20, 3.4, d); },
+  feather: (c, d) => { bez([-14, 22, -22, -4, 2, -26, 18, -22, 20, -4, 4, 14, -14, 22], 0, 0, c); line(-18, 26, 12, -14, 2.4, d); for (let i = 0; i < 4; i++) line(-8 + i * 5, 12 - i * 7, -12 + i * 5.5, 2 - i * 6, 1.6, d); },
+  mirror: (c, d) => { ell(0, -5, 16, 18, d); ell(0, -5, 12, 14, c); line(0, 13, 0, 25, 6, d); line(-6, -10, 3, -16, 2.6, IC.b); },
+  coin: (c, d) => { ell(0, 0, 19, 19, c); arcs(0, 0, 14, 0, TAU, 2, d); poly([[0, -9], [3, -3], [9, 0], [3, 3], [0, 9], [-3, 3], [-9, 0], [-3, -3]], d); },
+  drop: (c, d) => { bez([0, -23, 6, -8, 16, 0, 16, 8, 16, 26, -16, 26, -16, 8, -16, 0, -6, -8, 0, -23], 0, 0, c); bez([-8, 8, -8, 16, -2, 18, 2, 18], 2.6, d); },
+  pearl: (c, d) => { ell(0, 2, 16, 16, c); ell(-5, -4, 5, 4, d, -.5); arcs(0, 2, 21, .5, 2.6, 3, IC.s); },
+  flask: (c, d) => { poly([[-6, -22], [6, -22], [6, -10], [15, 8], [12, 20], [-12, 20], [-15, 8], [-6, -10]], IC.b); poly([[-10, 2], [10, 2], [13, 9], [11, 18], [-11, 18], [-13, 9]], c); g.fillStyle = d; g.fillRect(-7, -26, 14, 6); },
+  thorn: (c, d) => { for (let i = 0; i < 10; i++) { const a = i * TAU / 10; poly([[Math.cos(a - .24) * 11, Math.sin(a - .24) * 11], [Math.cos(a) * 25, Math.sin(a) * 25], [Math.cos(a + .24) * 11, Math.sin(a + .24) * 11]], c); } disc(0, 0, 12, c); disc(0, 0, 5, d); },
+  candle: (c, d) => { g.fillStyle = IC.b; g.fillRect(-7, -4, 14, 26); bez([0, -26, 10, -12, 8, -4, 0, -4, -8, -4, -10, -12, 0, -26], 0, 0, c); disc(0, -9, 3, d); line(-12, 22, 12, 22, 4, IC.n); },
+  bag: (c, d) => { bez([-6, -12, -30, 6, -20, 24, 0, 22, 20, 24, 30, 6, 6, -12], 0, 0, c); line(-8, -12, 8, -12, 4, d); poly([[-8, -14], [-11, -24], [0, -19], [11, -24], [8, -14]], c); disc(0, 6, 4, d); },
+  lungs: (c, d) => { for (const s of [-1, 1]) bez([s * 3, -8, s * 10, -16, s * 24, 2, s * 18, 18, s * 10, 22, s * 3, 14, s * 3, -8], 0, 0, c); line(0, -24, 0, -4, 4, d); },
+  stone: (c, d) => { poly([[-20, 10], [-14, -10], [2, -18], [18, -6], [21, 10], [8, 19], [-12, 19]], c); line(-10, -2, 4, -10, 2.4, d); line(2, 8, 12, 4, 2.4, d); },
+  bone: (c, d) => { line(-12, 12, 12, -12, 7, c); for (const s of [-1, 1]) { disc(s * 16, -s * 10, 6, c); disc(s * 10, -s * 16, 6, c); } line(-6, 6, 6, -6, 1.8, d); },
+  eye: (c, d) => { bez([-23, 0, -8, -19, 8, -19, 23, 0, 8, 19, -8, 19, -23, 0], 0, 0, IC.b); disc(0, 0, 10, c); disc(0, 0, 4.6, IC.i); disc(3, -3, 2, IC.b); },
+  nail: (c, d) => { poly([[-4, -16], [4, -16], [1, 24], [-1, 24]], c); g.fillStyle = c; g.fillRect(-10, -21, 20, 6); for (let i = 0; i < 3; i++) disc(i * 2 - 1, -8 + i * 10, 2, d); },
+  wave: (c, d) => { for (const [y, q] of [[-9, c], [3, d], [15, c]]) bez([-22, y, -14, y - 12, -8, y + 10, 0, y, 8, y - 12, 14, y + 10, 22, y], 4.4, q); },
+  cork: (c, d) => { poly([[-9, -20], [9, -20], [7, 4], [-7, 4]], c); for (let i = 0; i < 4; i++) disc(-4 + (i * 5) % 9, -15 + i * 5, 1.6, d); for (let i = 0; i < 4; i++) disc(-9 + i * 6, 14 + (i % 2) * 5, 3, IC.b); },
+  kelp: (c, d) => { bez([-4, 25, -16, 6, 14, -4, 2, -25], 4, c); for (let i = 0; i < 4; i++) ell(i % 2 ? 10 : -10, 16 - i * 11, 8, 3.6, i % 2 ? d : c, i % 2 ? -.5 : .5); },
+  net: (c, d) => { for (let i = -2; i < 3; i++) { line(i * 9 - 6, -20, i * 9 + 6, 20, 2, c); line(i * 9 + 6, -20, i * 9 - 6, 20, 2, c); } disc(0, 0, 5, d); },
+  bell: (c, d) => { bellShape(0, 16, 18, c, d); disc(0, 19, 4, d); arcs(0, -18, 4, 0, TAU, 3, c); },
+  fang: (c, d) => { bez([-10, -20, 6, -22, 14, -14, 12, -8, 12, 8, 2, 20, -8, 25, -2, 8, -6, -6, -10, -20], 0, 0, c); line(-8, -17, 9, -15, 3.4, d); },
+  wing: (c, d) => { for (let i = 0; i < 5; i++) bez([-18, 12, -10 + i * 6, -6 - i * 4, 4 + i * 4, -16 + i * 3, 12 + i * 3, -20 + i * 9], 5.4 - i * .5, i % 2 ? d : c); },
+  knot: (c, d) => { bez([-22, 10, 10, -30, 26, 16, 0, 10, -26, 4, -10, -30, 22, 12], 6, c); bez([-22, 10, 10, -30, 26, 16, 0, 10, -26, 4, -10, -30, 22, 12], 1.8, d); },
+  shield: (c, d) => { bez([-17, -18, -6, -16, 6, -16, 17, -18, 19, 6, 8, 18, 0, 24, -8, 18, -19, 6, -17, -18], 0, 0, c); line(0, -14, 0, 18, 3, d); line(-13, -2, 13, -2, 3, d); },
+  beads: (c, d) => { for (let i = 0; i < 11; i++) { const a = i * TAU / 11 - PI / 2; disc(Math.cos(a) * 16, -3 + Math.sin(a) * 15, i % 3 ? 3.4 : 4.6, i % 3 ? c : d); } line(0, 13, 0, 26, 3, c); line(-5, 18, 5, 18, 3, c); },
+  clock: (c, d) => { disc(0, 0, 21, c); disc(0, 0, 16, IC.b); line(0, 0, 0, -11, 3, IC.i); line(0, 0, 8, 4, 3, d); for (let i = 0; i < 4; i++) disc(Math.cos(i * PI / 2) * 13, Math.sin(i * PI / 2) * 13, 1.5, IC.i); },
+  lid: (c, d) => { disc(0, 0, 21, c); for (const x of [-10, 0, 10]) line(x, -18 + Math.abs(x) * .5, x, 18 - Math.abs(x) * .5, 2, IC.i); line(-19, -8, 19, -8, 3, d); line(-19, 8, 19, 8, 3, d); },
+  crown: (c, d) => { poly([[-21, 14], [-23, -12], [-11, 0], [0, -20], [11, 0], [23, -12], [21, 14]], c); g.fillStyle = d; g.fillRect(-21, 13, 42, 5); for (const x of [-23, 0, 23]) disc(x, x ? -13 : -21, 3, d); },
+  book: (c, d) => { poly([[-20, -16], [0, -11], [20, -16], [20, 14], [0, 19], [-20, 14]], c); poly([[-16, -12], [-1, -8], [-1, 15], [-16, 11]], IC.b); poly([[16, -12], [1, -8], [1, 15], [16, 11]], IC.b); poly([[6, -10], [11, -11], [11, 24], [8, 19], [6, 24]], d); },
+  whisker: (c, d) => { poly([[-16, 14], [-18, -18], [-6, -8], [6, -8], [18, -18], [16, 14], [0, 21]], c); disc(-7, 0, 3, d); disc(7, 0, 3, d); for (const s of [-1, 1]) for (const y of [8, 12]) line(s * 5, y, s * 25, y - 3 + (y - 8), 1.5, IC.b); poly([[-2, 6], [2, 6], [0, 9]], IC.p); },
+  seed: (c, d) => { ell(0, 6, 13, 16, c, .2); bez([0, -9, -2, -18, 6, -24, 14, -22, 12, -14, 6, -10, 0, -9], 0, 0, d); line(-3, -2, 3, 16, 2, IC.i); },
+  splint: (c, d) => { poly([[-8, 24], [-12, -4], [-4, -14], [-2, -25], [6, -10], [11, 2], [8, 24]], c); line(-4, 20, -3, -8, 2, d); line(3, 20, 4, -4, 2, d); },
+  heart: (c, d) => { bez([0, 22, -34, 0, -20, -26, 0, -10, 20, -26, 34, 0, 0, 22], 0, 0, c); bez([-12, -8, -14, -2, -10, 3, -7, 6], 3, d); },
+  arrowb: (c, d) => { arcs(0, 0, 15, .6, 5.2, 5, c); poly([[2, -22], [18, -15], [5, -4]], c); disc(0, 0, 4, d); },
+  ink: (c, d) => { poly([[-15, 20], [-15, 0], [-7, -8], [7, -8], [15, 0], [15, 20]], c); g.fillStyle = d; g.fillRect(-9, -14, 18, 6); line(4, -10, 18, -26, 3, IC.b); },
+  moss: (c, d) => { for (let i = 0; i < 9; i++) disc(-16 + (i * 13) % 33, 6 - (i * 7) % 18, 8 - i % 3, i % 2 ? c : d); g.fillStyle = IC.s; g.fillRect(-20, 12, 40, 8); },
+  star: (c, d) => { const P = []; for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, r = i % 2 ? 9 : 23; P.push([Math.cos(a) * r, Math.sin(a) * r]); } poly(P, c); disc(0, 0, 4, d); },
+  snow: (c, d) => { for (let i = 0; i < 3; i++) { const a = i * PI / 3 + PI / 6, X = Math.cos(a) * 21, Y = Math.sin(a) * 21; line(-X, -Y, X, Y, 3, c); for (const s of [-1, 1]) for (const q of [-.5, .5]) line(X * s * .6, Y * s * .6, X * s * .6 + Math.cos(a + q + (s < 0 ? PI : 0)) * 9, Y * s * .6 + Math.sin(a + q + (s < 0 ? PI : 0)) * 9, 2.4, c); } disc(0, 0, 4, d); },
+  flame: (c, d) => { bez([0, -25, 4, -12, 18, -4, 16, 10, 14, 26, -14, 26, -16, 10, -17, 0, -8, -4, -8, -13, -2, -8, 0, -14, 0, -25], 0, 0, c); bez([1, -6, 10, 2, 9, 19, 0, 19, -9, 19, -8, 8, 1, -6], 0, 0, d); },
+  ticket: (c, d) => { g.save(); g.rotate(-.25); poly([[-23, -11], [23, -11], [23, -4], [19, 0], [23, 4], [23, 11], [-23, 11], [-23, 4], [-19, 0], [-23, -4]], c); g.setLineDash([3, 3]); line(9, -10, 9, 10, 2, d); g.setLineDash([]); line(-16, -4, 2, -4, 2.4, d); line(-16, 3, -2, 3, 2.4, d); g.restore(); },
+  shoe: (c, d) => { bez([-14, -18, -12, -4, -20, 8, -16, 14, 0, 16, 14, 20, 24, 16, 22, 8, 4, 6, -2, -18], 0, 0, c); bez([-8, -14, 14, -26, -16, -30, 4, -6], 2.4, d); },
+  mug: (c, d) => { poly([[-15, -10], [11, -10], [9, 20], [-13, 20]], c); arcs(13, 4, 9, -1.4, 1.4, 4, c); for (let i = 0; i < 4; i++) disc(-12 + i * 7, -12 - (i % 2) * 4, 6, IC.b); line(-6, -2, -5, 14, 2, d); line(3, -2, 2, 14, 2, d); },
+  weave: (c, d) => { for (let i = -2; i < 3; i++) for (let j = -2; j < 3; j++) { g.fillStyle = (i + j) % 2 ? c : d; g.fillRect(i * 9 - 4, j * 9 - 4, 8, 8); } },
+  crook: (c, d) => { bez([-6, 25, -6, 0, -8, -20, 6, -22, 20, -20, 14, -4, 7, -8], 4.6, c); poly([[5, 0], [15, 0], [17, 14], [3, 14]], d); line(10, -8, 10, 0, 2, c); },
+  paw: (c, d) => { ell(0, 9, 12, 10, c); for (const [x, y] of [[-15, -3], [-6, -12], [6, -12], [15, -3]]) ell(x, y, 5, 7, c); ell(0, 10, 5, 4, d); },
+  needle: (c, d) => { poly([[16, -22], [22, -16], [-20, 22]], c); ell(14, -14, 2, 5, IC.i, .8); bez([14, -14, 26, 10, -10, -10, 4, 22], 2.4, d); },
+  strings: (c, d) => { line(-16, -20, 16, -20, 4, c); line(0, -26, 0, -14, 4, c); for (const [x, l] of [[-14, 14], [-5, 26], [5, 8], [14, 20]]) { line(x, -18, x + 2, l - 6, 1.8, IC.b); } poly([[1, 2], [9, 6], [4, 12]], d); },
+  note: (c, d) => { ell(-9, 14, 8, 6, c, -.4); ell(11, 9, 8, 6, c, -.4); line(-2, 12, -2, -18, 3, c); line(18, 7, 18, -22, 3, c); poly([[-3, -18], [19, -23], [19, -14], [-3, -9]], d); },
+  scale: (c, d) => { for (const [x, y, q] of [[-9, -10, d], [9, -10, d], [0, 4, c]]) { g.fillStyle = q; g.beginPath(); g.arc(x, y, 13, 0, PI); g.lineTo(x - 13, y - 9); g.lineTo(x + 13, y - 9); g.fill(); } },
+  gauge: (c, d) => { disc(0, 0, 21, c); disc(0, 0, 16, IC.b); arcs(0, 0, 12, PI * .8, PI * 1.6, 3, IC.g); arcs(0, 0, 12, PI * 1.7, PI * 2.2, 3, IC.r); line(0, 0, 8, -9, 3, d); },
+  hand: (c, d) => { poly([[-3, 24], [-6, 4], [0, -25], [6, 4], [3, 24]], c); disc(0, 8, 5, d); },
+  thumb: (c, d) => { ell(0, 2, 14, 19, c); for (const r of [4, 8, 12]) arcs(0, 4, r, PI + .3, TAU - .3, 1.8, d); for (const r of [4, 8]) arcs(0, 4, r, .4, PI - .4, 1.8, d); },
+  leaf: (c, d) => { bez([-18, 20, -24, -10, 0, -24, 20, -20, 24, 2, 8, 22, -18, 20], 0, 0, c); line(-22, 24, 12, -12, 2.4, d); for (const q of [0, 1, 2]) { line(-10 + q * 8, 12 - q * 8, -12 + q * 9, 0 - q * 7, 1.8, d); line(-10 + q * 8, 12 - q * 8, 3 + q * 7, 13 - q * 7, 1.8, d); } },
+  coal: (c, d) => { poly([[-19, 14], [-15, -8], [-2, -17], [14, -10], [20, 8], [8, 18]], '#59424a'); poly([[-10, 6], [-4, -8], [6, -4], [10, 8]], c); disc(0, 1, 4, d); },
+  button: (c, d) => { disc(0, 0, 19, c); arcs(0, 0, 14, 0, TAU, 2.4, d); for (const x of [-4, 4]) for (const y of [-4, 4]) disc(x, y, 2.6, IC.i); },
+  clap: (c, d) => { for (const s of [-1, 1]) { g.save(); g.rotate(s * .35); ell(s * 7, 6, 8, 13, s < 0 ? c : d); for (let i = 0; i < 3; i++) line(s * (2 + i * 5), -2, s * (2 + i * 5), -14, 4, s < 0 ? c : d); g.restore(); } for (const x of [-14, 0, 14]) line(x, -20 - (x ? 0 : 3), x * 1.2, -26 - (x ? 0 : 1), 2.4, IC.b); },
+  cog: (c, d) => { const P = new Path2D(); cog(P, 0, 0, 21, 9); g.fillStyle = c; g.fill(P); disc(0, 0, 8, d); },
+  umbrella: (c, d) => { g.fillStyle = c; g.beginPath(); g.arc(0, 2, 22, PI, 0); for (let i = 0; i < 3; i++) g.quadraticCurveTo(14.6 - i * 14.6, -5, 7.4 - i * 14.6, 2); g.fill(); line(0, 0, 0, 18, 3, d); arcs(5, 18, 5, 0, PI, 3, d); },
+  shrimp: (c, d) => { arcs(2, 2, 14, 2, 5.6, 9, c); for (let i = 0; i < 4; i++) { const a = 2.3 + i * .7; line(2 + Math.cos(a) * 9, 2 + Math.sin(a) * 9, 2 + Math.cos(a) * 19, 2 + Math.sin(a) * 19, 1.8, d); } bez([13, -9, 24, -14, 16, -26, 26, -24], 1.8, c); disc(11, -7, 2, IC.i); },
+  thimble: (c, d) => { bez([-13, 18, -11, -20, 11, -20, 13, 18], 0, 0, c); g.fillStyle = d; g.fillRect(-15, 14, 30, 6); for (let i = 0; i < 9; i++) disc(-7 + (i % 3) * 7, -8 + (i / 3 | 0) * 7, 1.6, IC.i); },
+  acorn: (c, d) => { bez([-13, -2, -12, 14, -4, 20, 0, 25, 4, 20, 12, 14, 13, -2], 0, 0, c); bez([-17, -2, -16, -20, 16, -20, 17, -2], 0, 0, d); line(0, -16, 3, -25, 3.4, d); },
+  key: (c, d) => { for (const s of [-1, 1]) arcs(s * 8, -12, 8, 0, TAU, 5, c); line(0, -8, 0, 24, 5, c); line(0, 14, 9, 14, 4, d); line(0, 21, 7, 21, 4, d); },
+  lantern: (c, d) => { arcs(0, -18, 6, PI, 0, 3, IC.n); g.fillStyle = IC.n; g.fillRect(-13, -16, 26, 5); g.fillRect(-13, 16, 26, 6); poly([[-11, -11], [11, -11], [13, 16], [-13, 16]], c); bez([0, -7, 7, 3, 5, 12, 0, 12, -5, 12, -7, 3, 0, -7], 0, 0, d); },
+  jar: (c, d) => { poly([[-9, -20], [9, -20], [9, -13], [15, -6], [14, 20], [-14, 20], [-15, -6], [-9, -13]], IC.b); bez([-11, 4, -4, -6, 4, 10, 11, 0, 11, 16, -11, 16, -11, 4], 0, 0, c); g.fillStyle = d; g.fillRect(-11, -25, 22, 6); },
+  spool: (c, d) => { g.fillStyle = IC.n; g.fillRect(-15, -20, 30, 6); g.fillRect(-15, 14, 30, 6); g.fillStyle = c; g.fillRect(-10, -14, 20, 28); for (let i = 0; i < 6; i++) line(-10, -12 + i * 5, 10, -10 + i * 5, 1.6, d); },
+  balls: (c, d) => { for (const [x, y, r] of [[-9, 5, 11], [10, 9, 9], [3, -10, 8]]) { disc(x, y, r, c); disc(x - 3, y - 3, r * .3, d); } },
+  baton: (c, d) => { line(-20, 20, 18, -20, 3.4, c); limb(-20, 20, 6, -11, 11, 3, d); arcs(6, 6, 16, -.9, .6, 2, IC.a); },
+  glove: (c, d) => { bez([-10, 24, -8, 4, -14, 0, -13, -8, -10, -14, -6, -6, -5, -4], 0, 0, c); poly([[-10, 24], [-9, -4], [10, -4], [9, 24]], c); for (const [x, l] of [[-6, -20], [0, -24], [6, -20]]) limb(x, -2, 3.6, x, l, 3, c); limb(-9, 4, 3.4, -17, -6, 3, c); line(-10, 16, 9, 16, 3, d); },
+  hinge: (c, d) => { g.fillStyle = c; g.fillRect(-22, -12, 19, 24); g.fillRect(3, -12, 19, 24); line(0, -15, 0, 15, 5, d); for (const x of [-15, 14]) for (const y of [-6, 6]) disc(x, y, 2.4, IC.i); },
+  rouge: (c, d) => { ell(0, 8, 21, 11, d); ell(0, 5, 21, 11, IC.b); ell(0, 5, 15, 7, c); ell(4, -14, 13, 8, IC.p, -.4); },
+  whistle: (c, d) => { ell(6, 6, 14, 13, c); poly([[-22, -8], [6, -8], [6, 2], [-22, 2]], c); disc(6, 6, 5, IC.i); for (let i = 0; i < 3; i++) line(-6 + i * 8, -14, -9 + i * 8, -23, 2.6, d); },
+  compass: (c, d) => { disc(0, 0, 21, c); disc(0, 0, 16, IC.b); poly([[0, -13], [4, 0], [0, 13], [-4, 0]], IC.i); poly([[0, -13], [4, 0], [-4, 0]], d); },
+  lens: (c, d) => { arcs(-3, -4, 14, 0, TAU, 5, c); disc(-3, -4, 11, d); line(8, 8, 21, 21, 6, IC.n); line(-9, -8, -3, -12, 2.4, IC.b); },
+  wafer: (c, d) => { disc(0, 0, 20, c); line(0, -11, 0, 11, 3, d); line(-8, -3, 8, -3, 3, d); g.setLineDash([2, 4]); arcs(0, 0, 16, 0, TAU, 1.8, d); g.setLineDash([]); },
+  weight: (c, d) => { poly([[-14, -8], [14, -8], [20, 20], [-20, 20]], c); arcs(0, -13, 6, 0, TAU, 3.4, c); line(-8, 8, 8, 8, 3, d); },
+  moon: (c, d) => { g.fillStyle = c; g.beginPath(); g.arc(0, 0, 21, .6, 5.1); g.quadraticCurveTo(-6, -6, Math.cos(.6) * 21, Math.sin(.6) * 21); g.fill(); disc(12, -8, 3, d); },
+  sun: (c, d) => { for (let i = 0; i < 12; i++) { const a = i * TAU / 12; poly([[Math.cos(a - .15) * 13, Math.sin(a - .15) * 13], [Math.cos(a) * 25, Math.sin(a) * 25], [Math.cos(a + .15) * 13, Math.sin(a + .15) * 13]], c); } disc(0, 0, 13, d); },
+  crow: (c, d) => { bez([-24, 8, -6, 4, -8, -20, 8, -16, 16, -16, 18, -10, 17, -4, 14, 12, 0, 18, -24, 8], 0, 0, c); poly([[15, -12], [27, -7], [16, -4]], d); disc(10, -9, 2, IC.b); line(2, 12, 0, 22, 2, d); line(8, 10, 8, 22, 2, d); },
+  bread: (c, d) => { bez([-22, 12, -28, -12, 28, -12, 22, 12, 10, 18, -10, 18, -22, 12], 0, 0, c); for (const x of [-10, 0, 10]) line(x - 4, 0, x + 4, -8, 3, d); },
+  hookk: (c, d) => { line(-4, -24, -4, 2, 4, c); arcs(5, 4, 9, 0, PI, 4, c); poly([[10, 4], [19, 6], [13, -5]], c); arcs(-4, -22, 4, 0, TAU, 2.6, d); },
+  pot: (c, d) => { bez([-9, -10, -28, 0, -18, 22, 0, 22, 18, 22, 28, 0, 9, -10], 0, 0, c); g.fillStyle = c; g.fillRect(-10, -15, 20, 5); bez([0, -26, 7, -20, 4, -15, 0, -15, -4, -15, -7, -20, 0, -26], 0, 0, d); },
+  mothh: (c, d) => { for (const s of [-1, 1]) { bez([0, -4, s * 14, -26, s * 30, -14, s * 20, 2, s * 22, 18, s * 6, 16, 0, 4], 0, 0, c); disc(s * 14, -8, 3.6, d); } limb(0, -8, 3.4, 0, 14, 2, IC.i); },
+  rootk: (c, d) => { bez([-3, -14, -14, 4, 10, 10, -6, 26], 7, c); bez([0, -4, 12, 2, 14, 10, 20, 12], 3.4, c); for (const s of [-1, 0, 1]) ell(s * 8, -19, 4, 7, d, s * .6); },
+};
+const CI = { ring: 'ring s a', eel: 'tail t b', clam: 'shellc p r', anchor: 'anchor s a', gull: 'feather b s', mirror: 'mirror s a', coin: 'coin a n', leech: 'drop r b', pearl: 'pearl b v', whelk: 'flask o n', thorn: 'thorn v b', tallow: 'candle o a', salt: 'bag n b', glass: 'lungs t b', stone: 'stone s b', swift: 'bone b s', owl: 'eye a a', rust: 'nail n o', last: 'candle r a', full: 'wave t b', sip: 'cork n i', brew: 'kelp g t', skim: 'stone t b', ghost: 'net t b', bell: 'bell a n', knuck: 'bone b n', fang: 'fang b r', wing: 'wing n b', hunger: 'fang s i', reaper: 'knot r a', oath: 'shield s a', ibb: 'beads n a', tide: 'clock t r', hoard: 'lid n a', crown: 'crown p a', worm: 'book v r', cat: 'whisker s a', seed: 'seed n g', mast: 'splint n b', whale: 'heart s b', berserk: 'kelp r o', counter: 'arrowb a r', frugal: 'knot n b', ink: 'ink v s', moss: 'moss g t', star: 'star a b', frost: 'snow t b', ember: 'coal o a',
+  ticket: 'ticket a i', waltz: 'shoe p a', cider: 'mug o a', wicker: 'weave n o', crook: 'crook n a', hare: 'paw n b', silk: 'needle s p', strings: 'strings n r', nurse: 'note p v', saint: 'bell p a', voice: 'note a r', dragon: 'scale r o', boiler: 'gauge n r', minute: 'hand a r', thirst: 'drop t b', chimneyc: 'thumb s i', leafc: 'leaf o n', peat: 'coal n o', button: 'button t b', pearl2: 'pearl p b', applause: 'clap a n', cogc: 'cog s a', shade: 'umbrella v b', shrimp: 'shrimp r b', thimble: 'thimble s a', acorn: 'acorn n g', key: 'key a r', lampc: 'lantern v b', butter: 'jar a n', bead: 'pearl g b', mist: 'jar s v', thread: 'spool r b', mothball: 'balls b s', needlec: 'needle a r', knotc: 'knot p b', cup: 'thorn p a', rim: 'bell s t', swell: 'thorn a r', oyster: 'shellc s v', baton: 'baton b n', glove: 'glove b a', sandbag: 'weight n i', trap: 'hinge n a', rouge: 'rouge r n', steam: 'whistle a b', clinker: 'coal r o', tick: 'clock a i', stub: 'ticket s i', compass: 'compass a r', lens: 'lens a t', gourd: 'pot n g', wafer: 'wafer b s', oasis: 'seed o g' };
+const AI = { tide: 'wave t b', toll: 'bell a r', quills: 'feather b r', beam: 'lantern a b', moon: 'moon b a', spines: 'thorn b s', lure: 'lantern t b', flare: 'flame o a', frost: 'snow t b', hands: 'glove s b', gale: 'wing t b', root: 'leaf g b', encore: 'star r a', pyre: 'flame r o', flock: 'crook n v', web: 'net b r', shell: 'bell p b', aria: 'note a p', gears: 'cog a s', noon: 'sun a b', crows: 'crow s a', tidal: 'wave b t', sandbags: 'weight n a' };
+const UI_ = { knife: 'hookk s a', oil: 'pot n o', purse: 'bag n a', vial: 'flask t n', whet: 'drop a b', moth: 'mothh b o', bread: 'bread n b', root: 'rootk n g' }, PI_ = { weight: 'weight s a', feather: 'feather b t', claw: 'fang r a', step: 'shoe t b', lung: 'lungs t b' }, NI = { ore: 'stone s a', heart: 'heart r p', seed: 'seed n g', notch: 'hinge s a', salt: 'coin b s', cat: 'whisker i a', seal: 'coin a r', art: 'star a b' };
+const iconOf = (k, a) => k === 'charm' ? CI[a] : k === 'art' ? AI[a] || NI.art : k === 'use' ? UI_[a] : k === 'power' ? PI_[a] : NI[k];
+function drawIcon(k, a, x, y, s = 1) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  if (k === 'wep' && WEAPONS[a]) { const w = WEAPONS[a], L = w.wl, q = Math.min(1, 62 / (L * 1.2)); g.rotate(-PI / 4); g.scale(q, q); const keep = PAL; PAL = { ...PAL, ink: [125, 92, 78], bone: [255, 243, 220], acc: [255, 207, 107], dim: [120, 100, 100] }; const J = { a: { x: -L * .5, y: 0 }, b: { x: -L * .5 + 10, y: 9 }, wx: 1, wy: 0, tx: L * .5, ty: 0 }; drawWeapon(w.look, J); PAL = keep; }
+  else { const [m, c, d] = (iconOf(k, a) || 'star a b').split(' '); MOTIF[m](IC[c], IC[d]); }
+  g.restore();
+}
+const iconSrc = {}; // the same drawings for the menus
+function iconURL(k, a) {
+  const id = k + ':' + a; if (iconSrc[id]) return iconSrc[id]; const c = document.createElement('canvas'); c.width = c.height = 128; const old = g; g = c.getContext('2d'); g.translate(64, 64); g.scale(2.05, 2.05); try { drawIcon(k, a, 0, 0, 1); } finally { g = old; } return iconSrc[id] = c.toDataURL();
+}
