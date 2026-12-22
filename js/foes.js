@@ -23,6 +23,7 @@ function drawMan(b) {
   limb(J.hx, J.hy, 8 * w, J.nx, J.ny + 8 * u, 10 * w, I);
   if (L.robe) poly([[J.hx - 9 * w, J.hy - 8 * u], [J.hx + 9 * w, J.hy - 8 * u], [J.hx + 13 * w + sway * .4, J.hy + 34 * u], [J.hx + 4 * w, J.hy + 29 * u], [J.hx - 3 * w, J.hy + 36 * u], [J.hx - 14 * w + sway * .5, J.hy + 31 * u]], I);
   if (L.belt) line(J.hx - 8 * w, J.hy - 5 * u, J.hx + 9 * w, J.hy - 5 * u, 2.6 * u, col(L.belt)); if (L.ribs) for (let i = 0; i < 3; i++) line(J.hx + 1 * u + (J.nx - J.hx) * (.35 + i * .2), J.hy + (J.ny - J.hy) * (.35 + i * .2), J.hx + 9 * w + (J.nx - J.hx) * (.35 + i * .2), J.hy - 2 * u + (J.ny - J.hy) * (.35 + i * .2), 1.8 * u, B);
+  if (L.fin) L.fin(J, u, w, I, D, A, B, b);
   switch (L.hold) {
     case 'spear': line(...at(-34), ...at(78), 3 * u, I); poly([at(98), at(78, 5), at(70), at(78, -5)], B); break;
     case 'axe': line(...at(-8), ...at(56), 3.6 * u, I); poly([at(58, 2), at(60, 24), at(44, 20), at(40, 2)], B); break;
@@ -42,6 +43,7 @@ function drawMan(b) {
   if (L.pads) for (const s of [-1, 1]) limb(J.sx + s * 7 * w, J.sy - 3 * u, 7 * w, J.sx + s * 11 * w, J.sy + 3 * u, 5 * w, I);
   g.translate(J.nx + 1 * u, J.ny); g.rotate(J.head); g.scale(u * (L.hs || 1), u * (L.hs || 1)); drawHead(L.head, I, D, A, B, F, b); g.restore();
 }
+const F2 = () => css(mix(PAL.bone, PAL.mid, .45));
 function drawHead(k, I, D, A, B, F, b) {
   const E = b.aggro || b.def.boss ? A : B, el = (x, y, a, c, q) => { g.fillStyle = q; g.beginPath(); g.ellipse(x, y, a, c, 0, 0, TAU); g.fill(); };
   if (HEADS2[k]) return HEADS2[k](I, D, A, B, F, E, el);
@@ -60,7 +62,7 @@ function drawHead(k, I, D, A, B, F, b) {
     case 'skull': el(0, -11, 11, 11, B); poly([[2, -3], [11, -5], [9, 5], [1, 4]], B); el(6, -11, 3.4, 3.8, I); break;
     case 'book': poly([[-13, 2], [-12, -22], [2, -18], [14, -24], [14, 0], [2, 6]], B); line(1, -18, 1, 5, 2, I); for (const y of [-14, -9, -4]) line(5, y, 11, y - 2, 1.4, I); break;
     case 'crown': el(0, -9, 10, 12, I); for (const x of [-8, 0, 8]) line(x, -18, x * 1.3, -31, 3.4, A); g.fillStyle = E; g.fillRect(3, -11, 8, 2.6); break;
-    case 'veil': poly([[-12, 24], [-13, -10], [0, -23], [12, -10], [14, 26], [4, 20]], B); el(6, -8, 2.6, 3.6, I); break;
+    case 'veil': { const v = Math.sin(S.time * 1.9 + b.x * .01) * 1.6; poly([[-9, -20], [-20, 2], [-24 + v, 32], [-16, 26], [-13 + v, 38], [-7, 28], [-2, 34], [2, 6]], F2()); el(4, -8, 11, 13, I); el(6, -9, 1.5, 3.4, E); el(11, -9, 1.3, 3.2, E); poly([[10, -21], [15, -12], [17, 2], [15 + v * .4, 16], [11, 11], [9, 22], [4, 15], [0, 25], [-5, 16], [-13, 22], [-15, 2], [-11, -17], [0, -25]].map(([x, y], k) => k > 2 && k < 10 ? [x + v * .5, y] : [x, y]), css(PAL.bone, .42)); poly([[-12, 16], [-15, 0], [-11, -17], [0, -26], [9, -22], [3, -17], [-3, -8], [-5, 6], [-4, 20]], B); for (const [x, h] of [[-8, 5], [-3, 8], [2, 10], [7, 7]]) line(x, -21 - (x > -5 && x < 5 ? 3 : 0), x * 1.2, -24 - h, 2, A); } break;
     case 'flower': for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + .2 * Math.sin(S.time + b.home); el(Math.cos(a) * 12, -10 + Math.sin(a) * 12, 7, 7, i % 2 ? A : D); } el(0, -10, 7, 7, I); break;
   }
 }

@@ -192,7 +192,7 @@ function rimmed(x, y, w, h, fn, c = PAL.sun, a = .85) { // x,y is the feet; w an
   const keep = g, L = x - w, T0 = y - h, put = (dx, dy) => keep.drawImage(rimC, 0, 0, W, Hh, L + dx, T0 + dy, W / s, Hh / s);
   g = rimG; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, W, Hh); g.setTransform(s, 0, 0, s, -L * s, -T0 * s); fn(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = css(c); g.fillRect(0, 0, W, Hh); g = keep;
   const d = clamp(h / 90, 1, 2.4) * 1.5; g.globalAlpha = a; put(-d, -d * .8); g.globalAlpha = a * .35; put(d, -d * .5); g.globalAlpha = 1;
-  g = rimG; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, Hh); g.setTransform(s, 0, 0, s, -L * s, -T0 * s); fn(); g.setTransform(1, 0, 0, 1, 0, 0); g = keep; put(0, 0);
+  g = rimG; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, Hh); g.setTransform(s, 0, 0, s, -L * s, -T0 * s); fn(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 1; const V = g.createLinearGradient(W * .2, 0, W * .74, Hh); V.addColorStop(.12, css(c, .3)); V.addColorStop(.52, css(mix(c, PAL.mid, .6), .1)); V.addColorStop(1, css(PAL.water, .2)); g.fillStyle = V; g.fillRect(0, 0, W, Hh); g.globalCompositeOperation = 'source-over'; g = keep; put(0, 0); // light has a side
 }
 
 /* ---------- air: fog, bloom, colour, grain ---------- */
