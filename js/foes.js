@@ -14,16 +14,16 @@ const lob = (b, o = {}) => { const x0 = b.x + b.face * 20, y0 = b.y - b.rig.H * 
 
 /* look: head, body width, colours (a accent, b bone, d dim), what they hold */
 function drawMan(b) {
-  const L = b.look || b.def.look, J = solve(b.rig, b.pose), H = b.rig.H, u = H / 100, I = css(PAL.ink), D = css(PAL.dim), A = css(PAL.acc), B = css(PAL.bone), F = css(PAL.fire), w = (L.w || 1) * u, col = c => c === 'a' ? A : c === 'b' ? B : c === 'd' ? D : c === 'f' ? F : I;
+  const L = b.look || b.def.look, J = solve(b.rig, b.pose), H = b.rig.H, u = H / 100, I = css(PAL.ink), D = css(PAL.dim), A = css(PAL.acc), B = css(PAL.bone), F = css(PAL.fire), w = (L.w || 1) * u, col = c => c === 'a' ? A : c === 'b' ? B : c === 'd' ? D : c === 'f' ? F : c === 'c' ? (W ? W.C : css(PAL.cloth)) : c === 'g' ? W.G : c === 's' ? css(mix(PAL.ink, PAL.mid, .42)) : c === 'l' ? css(mix(PAL.bone, PAL.mid, .38)) : I, W = L.dress && tailor0(J, u, w, b), sl = L.sleeve ? col(L.sleeve) : 0;
   const at = (l, s = 0) => [J.a.x + J.wx * l * u - J.wy * s * u, J.a.y + J.wy * l * u + J.wx * s * u], sway = Math.sin(S.time * 3 + b.home) * 3 * u;
-  enter(b);
+  enter(b); L.dress?.back?.(W);
   limb(J.sx - 3 * u, J.sy, 5 * w, J.b.mx, J.b.my, 4 * w, D); limb(J.b.mx, J.b.my, 4 * w, J.b.x, J.b.y, 3.4 * w, D);
   const leg = (q, c) => { limb(J.hx, J.hy, 6.5 * w, q.mx, q.my, 5 * w, c); limb(q.mx, q.my, 5 * w, q.x, q.y - 3 * u, 3.4 * w, c); limb(q.x, q.y - 3 * u, 3.2 * w, q.x + 9 * u, q.y - 2 * u, 2.2 * w, c); }; leg(J.k, D); leg(J.f, I);
   if (L.cape) poly([[J.nx - 7 * w, J.ny + 5 * u], [J.nx + 5 * w, J.ny + 5 * u], [J.hx - 4 * w, J.hy + 24 * u], [J.hx - 16 * w - b.vx * b.face * .04 + sway, J.hy + 30 * u], [J.hx - 26 * w - b.vx * b.face * .06 + sway, J.hy + 20 * u]], col(L.cape));
   limb(J.hx, J.hy, 8 * w, J.nx, J.ny + 8 * u, 10 * w, I);
   if (L.robe) poly([[J.hx - 9 * w, J.hy - 8 * u], [J.hx + 9 * w, J.hy - 8 * u], [J.hx + 13 * w + sway * .4, J.hy + 34 * u], [J.hx + 4 * w, J.hy + 29 * u], [J.hx - 3 * w, J.hy + 36 * u], [J.hx - 14 * w + sway * .5, J.hy + 31 * u]], I);
   if (L.belt) line(J.hx - 8 * w, J.hy - 5 * u, J.hx + 9 * w, J.hy - 5 * u, 2.6 * u, col(L.belt)); if (L.ribs) for (let i = 0; i < 3; i++) line(J.hx + 1 * u + (J.nx - J.hx) * (.35 + i * .2), J.hy + (J.ny - J.hy) * (.35 + i * .2), J.hx + 9 * w + (J.nx - J.hx) * (.35 + i * .2), J.hy - 2 * u + (J.ny - J.hy) * (.35 + i * .2), 1.8 * u, B);
-  if (L.fin) L.fin(J, u, w, I, D, A, B, b);
+  if (L.fin) L.fin(J, u, w, I, D, A, B, b); L.dress?.body?.(W);
   switch (L.hold) {
     case 'spear': line(...at(-34), ...at(78), 3 * u, I); poly([at(98), at(78, 5), at(70), at(78, -5)], B); break;
     case 'axe': line(...at(-8), ...at(56), 3.6 * u, I); poly([at(58, 2), at(60, 24), at(44, 20), at(40, 2)], B); break;
@@ -38,10 +38,10 @@ function drawMan(b) {
     case 'fist': break;
     default: if (HOLD2[L.hold]) { HOLD2[L.hold](at, u, I, A, B); break; } poly([at(0, 3), at(48, 3), at(58), at(48, -3), at(0, -3)], B); line(...at(0, -7), ...at(0, 7), 3 * u, I);
   }
-  limb(J.sx, J.sy, 6 * w, J.a.mx, J.a.my, 4.6 * w, I); limb(J.a.mx, J.a.my, 4.6 * w, J.a.x, J.a.y, 4 * w, I);
+  limb(J.sx, J.sy, 6 * w, J.a.mx, J.a.my, 4.6 * w, sl || I); limb(J.a.mx, J.a.my, 4.6 * w, J.a.x, J.a.y, 4 * w, I); if (sl) { const X = J.a.mx + (J.a.x - J.a.mx) * .68, Y = J.a.my + (J.a.y - J.a.my) * .68; limb(J.a.mx, J.a.my, 4.8 * w, X, Y, 5 * w, sl); } L.dress?.over?.(W);
   if (L.shield) { const x = J.b.x + 8 * u, y = J.b.y; poly([[x - 5 * u, y - 30 * u], [x + 6 * u, y - 26 * u], [x + 9 * u, y], [x + 5 * u, y + 26 * u], [x - 5 * u, y + 34 * u], [x - 7 * u, y]], I); line(x + 2 * u, y - 24 * u, x + 1 * u, y + 24 * u, 2.4 * u, A); }
   if (L.pads) for (const s of [-1, 1]) limb(J.sx + s * 7 * w, J.sy - 3 * u, 7 * w, J.sx + s * 11 * w, J.sy + 3 * u, 5 * w, I);
-  g.translate(J.nx + 1 * u, J.ny); g.rotate(J.head); g.scale(u * (L.hs || 1), u * (L.hs || 1)); drawHead(L.head, I, D, A, B, F, b); g.restore();
+  g.translate(J.nx + 1 * u, J.ny); g.rotate(J.head); g.scale(u * (L.hs || 1), u * (L.hs || 1)); drawHead(L.head, I, D, A, B, F, b); L.dress?.hat?.(W); g.restore();
 }
 const F2 = () => css(mix(PAL.bone, PAL.mid, .45));
 function drawHead(k, I, D, A, B, F, b) {

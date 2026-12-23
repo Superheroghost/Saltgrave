@@ -45,7 +45,7 @@ This matters more than anything below. Watch someone play the first hour without
 - **The voices have not been heard by anyone.** They were made and levelled by number. Earshot's listening half needs its `listen` extra (torch, several GB), which is not installed.
 
 ### 3. Pictures
-- **Clothes for the characters.** (The owner stopped this step: ask first.) Many of the 37 people share the same hooded body. The plan was one hand-drawn outfit each: goggles and apron for Hale, a top hat of shells for Pell, map tubes for Marguerite, a flower crown for Nettle, a peaked cap for Edda, and so on. It needs one hook in `drawMan` (`js/foes.js`) that calls `L.hat` after `drawHead`; `L.fin` for the body already exists. The owner stopped this step, so **ask before doing it**.
+- **Clothes for the characters** are done: `js/clothes.js` holds one hand-drawn outfit each, in four layers (behind, body, over the arm, hat), and what they hold. `node tests/folk.cjs` draws everyone with their portrait. Sister Ibb, Nettle and Wick keep the same clothes when you meet them again; Ansel and Tobit change.
 - **Lords still sharing a plain body:** Astronomer, Threnody, Halloran, Left and Right, Oarne, Sweep, Carillon, Strings, Minute, Mirage. Give each a drawing or finery of their own, as `js/stage.js` does for La Sommersa and the White Stag.
 - **More movement in the world.** Done: grass that parts, animals that flee, barrels, crates, jars, baskets, pumpkins and books that break. Cloth moves as you pass, and footfalls throw up water, snow or leaves.
 - **Each region should have two or three rooms people remember.** Many rooms are good platforms with good props. Few have one big idea of their own.
