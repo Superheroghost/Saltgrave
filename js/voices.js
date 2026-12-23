@@ -18,5 +18,5 @@ const FOEVOICE = {
 };
 for (const k in LORDVOICE) if (BOSSES[k]) BOSSES[k].cry = LORDVOICE[k];
 for (const k in FOEVOICE) if (FOES[k]) FOES[k].cry = [...FOEVOICE[k], .4];
-const cry = (b, v = 1, r = 1) => { const c = b.def.cry; if (c) sfx(c[0], c[2] * v, c[1] * r * rnd(.96, 1.04), b.x); return !!c; };
+const cry = (b, v = 1, r = 1) => { const c = b.def.cry; if (c) sfx(c[0], c[2] * v * (b.def.boss ? .6 : .8), c[1] * r * rnd(.96, 1.04), b.x); return !!c; };
 let cryT = 0; const notice = b => { b.called = 1; if (S.time - cryT < .35 && S.time > cryT) return; cryT = S.time; cry(b); }; // a crowd that wakes together does not shout together

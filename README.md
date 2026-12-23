@@ -36,6 +36,8 @@ See `HANDOFF.md` for what is left to do.
 - `node tests/items.cjs` checks the tables: doors that do not match, things placed twice or never, map overlaps, and the counts.
 - `node tests/world.cjs` walks every room with the game's own collision code. `sh tests/prove.sh` then repeats those moves with the real player, forbids any it could not repeat, and solves again.
 - `node tests/play.cjs` tests attacks, weapons, saves, the crown choice and the story. `node tests/lords.cjs` has a bot fight the lords. `node tests/memory.cjs` and `perf.cjs` watch memory and frame time on the graphics card.
+- `node tests/fair.cjs` and `hazard.cjs` time the warning before every blow, shot and hazard. `rooms.cjs` looks for badly placed things. `wake.cjs`, `smash.cjs` and `nav.cjs` test dropped salt, breakable things and the menus by keyboard.
+- `node tests/pano.cjs` draws every whole room, `look.cjs room@.5` a moment of play.
 - `node tests/sheet.cjs rooms`, `sheet.cjs bosses` and `menus.cjs` take pictures.
-- Every sound is an Earshot recording (`tools/earshot*.json`). To redo one batch: `earshot make --spec tools/earshot2.json -o rendered2 --format wav --sprite sfx`, then `node build.cjs --sounds`.
+- Every sound is an Earshot recording (`tools/earshot*.json`). To redo one batch: `earshot make --spec tools/earshot2.json -o rendered2 --format wav --sprite sfx`, then `node build.cjs --sounds`. `js/voices.js` says who uses which voice.
 - `v1` is the earlier boss-rush version, still playable.

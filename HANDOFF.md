@@ -1,6 +1,6 @@
 # Saltgrave: handoff
 
-Written 23 December 2026, at commit `ce3fef2`. Everything is on `main` in the private repo `Superheroghost/Saltgrave`. Nothing is uncommitted.
+Written 23 December 2026, brought up to date the same afternoon. Everything is on `main` in the private repo `Superheroghost/Saltgrave`. Nothing is uncommitted.
 
 ## The goal, in the owner's words
 
@@ -14,15 +14,16 @@ Written 23 December 2026, at commit `ce3fef2`. Everything is on `main` in the pr
 
 ## Where it stands (counted by the tests)
 
-316 rooms, 24 regions, 47 boss fights, 96 foes, 33 weapons, 101 charms, 23 arts, 272 notes, 37 characters, 100 lamps, 64 cats, 5 endings.
+316 rooms, 24 regions, 47 boss fights, 96 foes, 33 weapons, 101 charms, 23 arts, 272 notes, 37 characters, 103 lamps, 64 cats, 5 endings.
 
 | Checked | Result |
 | --- | --- |
-| Solver over every room | All 316 reached; no item or exit missed |
-| Real player repeating the solver's moves | 72,350 of 72,832 (99.3%); solved again without the missed ones |
-| Foe attacks, weapons, arts, charms, saves, story, crown choice | Pass on the final build |
-| Every lord attack | Passed before the last boss number changes, not rerun since |
-| Memory over all rooms | Levels off, about 1.2 to 1.5 GB for the whole browser |
+| Solver over every room (`world.cjs`) | Every room, item and way reached; nothing stuck |
+| Room layout (`rooms.cjs`) | A few known, looked-at leftovers; no foe waits at a door or a lamp except The Critic in `opera0` |
+| Lords fought by the bot (`lords.cjs`, 6 fights per skill, all 47) | A careful player wins 3 to 6 of 6, a careless one 0 to 4 of 6 for most |
+| Warnings (`fair.cjs`, `hazard.cjs`) | No blow, shot or hazard with under .27 s of warning, except follow-up blows inside a chain that one roll covers |
+| Salt lost to a lord (`wake.cjs`), breakable things (`smash.cjs`), menus (`nav.cjs`, `ui.cjs`) | Pass |
+| Attacks, weapons, arts, charms, saves, story, crown choice (`play.cjs`) | Pass |
 
 **Not proven:** no person has played it or listened to it. Everything about feel, fairness, pacing and beauty is judged from pictures and a bot.
 
@@ -36,25 +37,22 @@ This matters more than anything below. Watch someone play the first hour without
 - A gamepad and a touch screen. Both are wired in and neither has been tried on real hardware.
 
 ### 2. Known faults and doubts
-- **Moving platforms.** Nearly all moves the real player could not repeat are around them. Rooms with the most: `gear1` (419), `opera6` (310), `vesp6` (298), `opera7` (295), `vesp12` (205), `gear6` (162), `orch8` (159), `gear10` (101). Play these by hand. The replay test freezes platforms, so some misses are the test's fault, but not certainly all.
-- **Smoothness.** `tests/smooth.cjs` showed 2 to 6% late frames. Standing still was as bad as running and the PC was at 100% CPU, so the cause is unknown. Rerun on an idle PC. The painted-tile size (`TILE = 400` in `js/paint.js`) and the painting ahead of the camera were kept without a clean measurement.
-- **`tests/prove.sh` never reaches zero.** Each round forbids the missed moves and the solver finds new ones. It stops after five rounds with 482 misses. It also ends with exit code 1 even when every round is good; its last line needs a proper exit.
-- **Lamps.** They were thinned from 170 to 100 by script. Lamps next to lords were kept, but some rooms are more than two rooms from one. Check the long walks by hand.
-- **Lords not fought by the bot since hearts were weakened:** Archivist, White Stag, Astronomer, Tallow, Gale and other lords of tier 6 and below. The change only affects players with more than 8 hearts, so the risk is small.
-- **The bot carries about 12 hearts at most.** A player who finds all 75 is much stronger than anything tested. The same goes for the strongest charm combinations: 101 charms have been tried one at a time, never together.
-- **New Game+** has only been checked to start.
+- **Smoothness is not settled.** Headless Chromium alone costs 15 to 19 ms a frame here, so `perf.cjs`, `hitch.cjs` and `smooth.cjs` cannot show small losses. An old-against-new run was mixed: one test showed the new pictures costing a few ms more, a profile showed no difference. Measure on a real screen.
+- **New Game+** was far too easy (the careless bot won everything). Early regions now rise toward the late ones, the first crossing is the big step and growth stops at the seventh. Five lords were fought at the first and seventh crossing; the last small easing was not refought.
+- **75 hearts and the best damage charms** win nearly everything in the first game in under a minute. That is the reward for finding it all, but it has only been tried with one set of charms.
+- **The voices have not been heard by anyone.** They were made and levelled by number. Earshot's listening half needs its `listen` extra (torch, several GB), which is not installed.
 
 ### 3. Pictures
-- **Clothes for the characters.** Many of the 37 people share the same hooded body. The plan was one hand-drawn outfit each: goggles and apron for Hale, a top hat of shells for Pell, map tubes for Marguerite, a flower crown for Nettle, a peaked cap for Edda, and so on. It needs one hook in `drawMan` (`js/foes.js`) that calls `L.hat` after `drawHead`; `L.fin` for the body already exists. The owner stopped this step, so **ask before doing it**.
+- **Clothes for the characters.** (The owner stopped this step: ask first.) Many of the 37 people share the same hooded body. The plan was one hand-drawn outfit each: goggles and apron for Hale, a top hat of shells for Pell, map tubes for Marguerite, a flower crown for Nettle, a peaked cap for Edda, and so on. It needs one hook in `drawMan` (`js/foes.js`) that calls `L.hat` after `drawHead`; `L.fin` for the body already exists. The owner stopped this step, so **ask before doing it**.
 - **Lords still sharing a plain body:** Astronomer, Threnody, Halloran, Left and Right, Oarne, Sweep, Carillon, Strings, Minute, Mirage. Give each a drawing or finery of their own, as `js/stage.js` does for La Sommersa and the White Stag.
-- **More movement in the world.** Grass and cloth that react to the player, things that break, small animals that flee, water that splashes where you step.
+- **More movement in the world.** Done: grass that parts, animals that flee, barrels, crates, jars, baskets, pumpkins and books that break. Left: hanging cloth that moves as you pass, water that splashes where you step.
 - **Each region should have two or three rooms people remember.** Many rooms are good platforms with good props. Few have one big idea of their own.
-- **Plain menus:** the lamp, level, shop, smith and map-seller screens are still text on dark. Put the person or place behind them, as the endings do.
+- **Menus and play display** were rebuilt (`js/hud.js`, `js/menus.js`). Left: put the person or place behind each keeper's screen, as the endings do.
 - **Attack effects** for the 24 newer lords mostly reuse the same shapes.
 - **Outside eyes.** Have a reviewer with no knowledge of the project score about eight fixed frames next to stills from the best 2D games, and fix the lowest score first.
 
 ### 4. Sound
-- The 65 newer foes and 24 newer lords share **16 sound cues** between them. Each lord should have its own voice, hit and death, and each foe its own warning sound. Make them with Earshot (`tools/earshot*.json`, then `node build.cjs --sounds`).
+- Voices: `js/voices.js` gives each lord a call (entrance, second wind, stagger, death) and most foes one when they notice you. Left: lords' own hit sounds; every warning still shares one chime, on purpose, so it is always recognised.
 - Each region has a background bed, but few small sounds of its own.
 - Listen to the whole mix by ear.
 - The soundtrack is on hold until the owner asks for it.
@@ -69,7 +67,7 @@ This matters more than anything below. Watch someone play the first hour without
 - The older regions have 9 to 14 rooms each and the newer ones 14 to 15. `storm` (9) is the smallest.
 
 ### 6. Reach
-- Text size, colour-blind safe warnings (parry and dodge are marked by shape as well as colour already), and reduced flashing in Settings.
+- Larger text and softer flashes are in Settings. Warnings are marked by shape as well as colour.
 - Only tested in Chrome and its test build. Try Firefox and Safari.
 - The page at claude.ai cannot save files to the PC. Use the version on the PC, or give that page the downloads capability.
 - A real desktop app with its own save folder, if the owner wants to give it to other people.
@@ -81,6 +79,9 @@ This matters more than anything below. Watch someone play the first hour without
 - Rooms are written in tiles of 40 px in `js/map1.js` to `map9.js`. `js/room.js` explains each field. Keep jumps to a rise of 3 and a gap of 4 tiles unless the room needs a power.
 - Each lord's strength is `m` (damage) and `h` (health) in `LORDS`. After changing one, run `node tests/lords.cjs name,name`.
 - After changing rooms: `node tests/items.cjs`, then `node tests/world.cjs` (about 95 seconds from cold), then `sh tests/prove.sh` in the background.
+- Rooms by eye: `node tests/pano.cjs` draws every whole room (36 s), `node tests/look.cjs room@.5` draws a moment of play, 12 to a sheet. Layout by rule: `node tests/rooms.cjs`.
+- Bot options: `RUNS=8`, `NG=2`, `BUILD=glass+full` in front of `node tests/lords.cjs`. The last word on lord strength is `TUNE` at the end of `js/bosses3.js`.
+- **Never open a window.** All tests use the bundled headless Chromium.
 - Before calling anything finished: `node tests/play.cjs`, a few parts at a time.
 - `node tests/sheet.cjs rooms id,id`, `sheet.cjs bosses`, `menus.cjs` and `shot.cjs` take pictures. **Look at them.** Most faults were found this way.
 - The tests borrow Playwright from `F:/ViperSafe Site/node_modules` and use fixed paths to this folder. They will not run on another PC until those are changed.
