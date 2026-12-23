@@ -25,6 +25,7 @@ Written 23 December 2026, brought up to date the same afternoon. Everything is o
 | Lords fought by the bot (`lords.cjs`, all 47, 8 fights per skill on this build; the Moon and the Last Caravan 16 after a last change) | A careful player wins most fights, a careless one usually half or fewer. Hardest for a careful player: Halloran, Carillon, Tailor and Tallow, about half. The Moon: 12, 11 and 7 of 16 for careful, middling and careless |
 | Warnings (`fair.cjs`, `hazard.cjs`) | No blow, shot or hazard with under .27 s of warning (`hazard.cjs` clean four times in a row), except follow-up blows inside a chain that one roll covers. Its fights are random, so **run it several times**: one clean run proves little |
 | Salt lost to a lord (`wake.cjs`), breakable things (`smash.cjs`), menus (`nav.cjs`, `ui.cjs`) | Pass |
+| Random player (`monkey.cjs`: any key or pretend gamepad, any room, sound on) | 128 rooms on the last build without a fault, 480 before it. Repeat a run with its seed |
 | Attacks, weapons, arts, charms, saves, story, crown choice (`play.cjs`) | Pass |
 
 **Not proven:** no person has played it or listened to it. Everything about feel, fairness, pacing and beauty is judged from pictures and a bot.
@@ -42,20 +43,22 @@ This matters more than anything below. Watch someone play the first hour without
 - **Smoothness is not settled.** Headless Chromium alone costs 15 to 19 ms a frame here, so `perf.cjs`, `hitch.cjs` and `smooth.cjs` cannot show small losses. An old-against-new run was mixed: one test showed the new pictures costing a few ms more, a profile showed no difference. Measure on a real screen.
 - **New Game+** was far too easy (the careless bot won everything). Early regions now rise toward the late ones, the first crossing is the big step and growth stops at the seventh. At the seventh crossing (8 fights per skill) a careful player beat Crownless, Morrow and the Regulator 7 or 8 times and the Moon 3 times (before the Moon's last strengthening and before ground shocks were eased); a careless one almost never wins.
 - **75 hearts and the best damage charms** win nearly everything in the first game in under a minute. That is the reward for finding it all, but it has only been tried with one set of charms.
-- **The voices have not been heard by anyone.** They were made and levelled by number. Earshot's listening half needs its `listen` extra (torch, several GB), which is not installed.
+- **No sound has been heard by anyone.** All were made and levelled by number. Earshot can listen (its extra is installed), but its two models, about 1.1 GB to download and 2.2 GB on C:, are not there; C: had 21 GB free.
 
 ### 3. Pictures
 - **Clothes for the characters** are done: `js/clothes.js` holds one hand-drawn outfit each, in four layers (behind, body, over the arm, hat), and what they hold. `node tests/folk.cjs` draws everyone with their portrait. Sister Ibb, Nettle and Wick keep the same clothes when you meet them again; Ansel and Tobit change.
-- **Lords still sharing a plain body:** Astronomer, Threnody, Halloran, Left and Right, Oarne, Sweep, Carillon, Strings, Minute, Mirage. Give each a drawing or finery of their own, as `js/stage.js` does for La Sommersa and the White Stag.
+- **Lords and foes are dressed.** `js/regalia.js` holds clothes and armour for 31 lords, `js/livery.js` for 49 common foes, in the same four layers as the characters. Foes are kept plainer than lords on purpose, so rank reads. `node tests/regalia.cjs` draws the lords, `node tests/regalia.cjs "" foes` the foes.
 - **More movement in the world.** Done: grass that parts, animals that flee, barrels, crates, jars, baskets, pumpkins and books that break. Cloth moves as you pass, and footfalls throw up water, snow or leaves.
 - **Each region should have two or three rooms people remember.** Many rooms are good platforms with good props. Few have one big idea of their own.
 - **Menus and play display** were rebuilt (`js/hud.js`, `js/menus.js`). Each keeper's screen shows their portrait.
-- **Attack effects** for the 24 newer lords mostly reuse the same shapes.
+- **Attack effects:** each lord sheds something of its own while swinging (`SHED` in `js/voices.js`: pages, petals, cogs, wax, coins), and a struck body chips into what it is made of (`CHIPS`). The shots of the 24 newer lords still mostly reuse the same shapes.
 - **Outside eyes.** Have a reviewer with no knowledge of the project score about eight fixed frames next to stills from the best 2D games, and fix the lowest score first.
 
 ### 4. Sound
-- Voices: `js/voices.js` gives each lord a call (entrance, second wind, stagger, death) and most foes one when they notice you. Left: lords' own hit sounds; every warning still shares one chime, on purpose, so it is always recognised.
-- Each region has a background bed, but few small sounds of its own.
+- Every take starts on its first real sound: `audio.trim()` cuts the silence at load, because MP3 padding differs by browser (blows used to land 45 to 145 ms late). `node tests/levels.cjs` measures delay and level of every take.
+- `js/voices.js`: calls for lords and foes, and `STUFF`, what each body is made of, which picks the sound of a hit and a death. Every warning still shares one chime, on purpose, so it is always recognised.
+- `node build.cjs --sounds` packs only sounds the code plays. A new batch goes in `tools/earshotN.json` and `renderedN`, and `renderedN` is added to the list in `build.cjs`.
+- Each region has a background bed and three to five small sounds of its own (`CALLS` in `js/main.js`).
 - Listen to the whole mix by ear.
 - The soundtrack is on hold until the owner asks for it.
 
