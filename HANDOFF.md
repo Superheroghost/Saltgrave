@@ -39,7 +39,7 @@ This matters more than anything below. Watch someone play the first hour without
 
 ### 2. Known faults and doubts
 - **Smoothness is not settled.** Headless Chromium alone costs 15 to 19 ms a frame here, so `perf.cjs`, `hitch.cjs` and `smooth.cjs` cannot show small losses. An old-against-new run was mixed: one test showed the new pictures costing a few ms more, a profile showed no difference. Measure on a real screen.
-- **New Game+** was far too easy (the careless bot won everything). Early regions now rise toward the late ones, the first crossing is the big step and growth stops at the seventh. Five lords were fought at the first and seventh crossing; the last small easing was not refought.
+- **New Game+** was far too easy (the careless bot won everything). Early regions now rise toward the late ones, the first crossing is the big step and growth stops at the seventh. At the seventh crossing (8 fights per skill) a careful player beats Crownless, Morrow and the Regulator 7 or 8 times and the Moon 3 times; a careless one almost never wins.
 - **75 hearts and the best damage charms** win nearly everything in the first game in under a minute. That is the reward for finding it all, but it has only been tried with one set of charms.
 - **The voices have not been heard by anyone.** They were made and levelled by number. Earshot's listening half needs its `listen` extra (torch, several GB), which is not installed.
 
@@ -48,7 +48,7 @@ This matters more than anything below. Watch someone play the first hour without
 - **Lords still sharing a plain body:** Astronomer, Threnody, Halloran, Left and Right, Oarne, Sweep, Carillon, Strings, Minute, Mirage. Give each a drawing or finery of their own, as `js/stage.js` does for La Sommersa and the White Stag.
 - **More movement in the world.** Done: grass that parts, animals that flee, barrels, crates, jars, baskets, pumpkins and books that break. Cloth moves as you pass, and footfalls throw up water, snow or leaves.
 - **Each region should have two or three rooms people remember.** Many rooms are good platforms with good props. Few have one big idea of their own.
-- **Menus and play display** were rebuilt (`js/hud.js`, `js/menus.js`). Left: put the person or place behind each keeper's screen, as the endings do.
+- **Menus and play display** were rebuilt (`js/hud.js`, `js/menus.js`). Each keeper's screen shows their portrait.
 - **Attack effects** for the 24 newer lords mostly reuse the same shapes.
 - **Outside eyes.** Have a reviewer with no knowledge of the project score about eight fixed frames next to stills from the best 2D games, and fix the lowest score first.
 
