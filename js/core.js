@@ -18,6 +18,7 @@ let KEYS = {};
 function bindKeys(b) { KEYS = {}; for (const a in BINDS0) for (const c of b?.[a] || BINDS0[a]) KEYS[c] = a; }
 bindKeys();
 const PAD = { 0: 'jump', 1: 'roll', 2: 'light', 3: 'heavy', 4: 'parry', 5: 'heal', 6: 'item', 7: 'art', 8: 'map', 12: 'swap', 13: 'down', 14: 'left', 15: 'right' };
+const PAD_ACTS = [...new Set([...Object.values(PAD), 'up'])];
 const input = {
   held: {}, buf: {}, src: {}, pad: false,
   down(a, src = 'k') {
@@ -32,19 +33,33 @@ const input = {
   clear() { this.held = {}; this.buf = {}; this.src = {}; },
   any() { return ['light', 'heavy', 'roll', 'jump', 'parry'].some(a => this.take(a)); },
   pollPad() {
-    const p = [...(navigator.getGamepads?.() || [])].find(x => x && x.connected);
-    if (!p) return;
+    const pads = [...(navigator.getGamepads?.() || [])].filter(x => x && x.connected);
     const now = {};
-    for (const i in PAD) if (p.buttons[i]?.pressed) now[PAD[i]] = 1;
-    if (p.axes[0] < -.35) now.left = 1;
-    if (p.axes[0] > .35) now.right = 1;
-    if (p.axes[1] > .6) now.down = 1;
-    for (const a of new Set(Object.values(PAD))) {
-      const on = this.src[a]?.has('p');
-      if (now[a] && !on) { this.down(a, 'p'); this.pad = true; } else if (!now[a] && on) this.up(a, 'p');
+    let st = false;
+    for (const p of pads) {
+      const btn = i => { const b = p.buttons[i]; return !!(b && (b.pressed || b.value > .35)); };
+      for (const i in PAD) if (btn(i)) now[PAD[i]] = 1;
+      const ax = p.axes || [];
+      if (ax[0] < -.3) now.left = 1;
+      if (ax[0] > .3) now.right = 1;
+      if (ax[1] > .55) now.down = 1;
+      if (ax[1] < -.55) now.up = 1;
+      if (p.mapping !== 'standard' && ax.length > 9 && ax[9] >= -1 && ax[9] <= 1.05) {
+        const h = Math.round((ax[9] + 1) * 3.5);
+        if (h === 0 || h === 1 || h === 7) now.up = 1;
+        if (h === 1 || h === 2 || h === 3) now.right = 1;
+        if (h === 3 || h === 4 || h === 5) now.down = 1;
+        if (h === 5 || h === 6 || h === 7) now.left = 1;
+      }
+      if (btn(9)) st = true;
     }
-    const st = !!p.buttons[9]?.pressed;
-    if (st && !this.start) UI.togglePause();
+    let active = false;
+    for (const a of PAD_ACTS) {
+      const on = this.src[a]?.has('p');
+      if (now[a] && !on) { this.down(a, 'p'); this.pad = true; active = true; } else if (!now[a] && on) this.up(a, 'p');
+    }
+    if (active) audio.start();
+    if (st && !this.start) { audio.start(); UI.toggle(); }
     this.start = st;
   },
 };
