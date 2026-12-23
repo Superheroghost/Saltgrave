@@ -52,6 +52,7 @@ function drawLamp(o, lit) {
 }
 function drawObj(o, i) {
   const I = css(PAL.ink), A = css(PAL.acc), B = css(PAL.bone), t = S.time, x = o.x, y = o.y;
+  if (o.gone && BRITTLE[o.k]) return;
   if (PROPS[o.k]) return PROPS[o.k](x, y, css(PAL.land), A, t, i);
   switch (o.k) {
     case 'lamp': return drawLamp(o, SV.lit[S.room.id]);
