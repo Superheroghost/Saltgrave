@@ -150,10 +150,9 @@ function paintRoom(R) {
     M.unshift([-1e5, -1e5, 1e5, 1e5, c => { c.fillStyle = css(mix(C.mid, C.sky1, .2)); c.fill(wall, 'evenodd'); c.fillStyle = css(mix(C.mid, C.sky1, .1)); for (let y = roof, i = 0; y < R.bot; y += 26, i++) for (let x = -40 + (i % 2) * 30; x < R.w; x += 60) if ((x * 7 + i * 13) % 11 < 4) c.fillRect(x, y, 56, 22); c.fillStyle = css(mix(land, C.mid, .68)); c.fill(bars); }]);
   }
   /* shapes nearer than the skyline, further than the ground */
-  const par = new Path2D(), PW = R.w * .82 + 2400; if (!grows && inside) for (let x = -1200; x < PW; x += rr(420, 760)) { const w = rr(34, 58), T0 = -(R.bot - R.top) * .85 - 900; par.rect(x, T0, w, 60 - T0); par.rect(x - 12, 4, w + 24, 40); poly2(par, [x - 12, 4, x + w + 12, 4, x + w, -16, x, -16]); } // indoors: posts, not trees
-  else if (kit) for (let x = -1200; x < PW; x += rr(230, 520)) { const h = rr(300, 760); kit(par, r, x, 40, h); if (R.reg.cave || R.reg.deepsea) { const w = rr(120, 340), l = rr(120, 420), X = x + rr(0, 200), T0 = -(R.bot - R.top) * .85 - 120; par.moveTo(X, T0 - 700); par.lineTo(X + w, T0 - 700); par.lineTo(X + w * .8, T0 + l * .4); par.lineTo(X + w * .5, T0 + l); par.lineTo(X + w * .24, T0 + l * .5); par.closePath(); } }
+  const par = new Path2D(), PW = R.w * .82 + 2400; if (kit && !inside) for (let x = -1200; x < PW; x += rr(230, 520)) { const h = rr(300, 760); kit(par, r, x, 40, h); if (R.reg.cave || R.reg.deepsea) { const w = rr(120, 340), l = rr(120, 420), X = x + rr(0, 200), T0 = -(R.bot - R.top) * .85 - 120; par.moveTo(X, T0 - 700); par.lineTo(X + w, T0 - 700); par.lineTo(X + w * .8, T0 + l * .4); par.lineTo(X + w * .5, T0 + l); par.lineTo(X + w * .24, T0 + l * .5); par.closePath(); } }
   par.rect(-3000, 38, PW + 6000, 3000);
-  if (lastArt) freeTiles(lastArt); lastArt = R.art = { M, F, wall, par, tiles: new Map(), k: 0 }; R.ceil = up;
+  if (lastArt) freeTiles(lastArt); lastArt = R.art = { M, F, inside, par, tiles: new Map(), k: 0 }; R.ceil = up;
 }
 
 /* ---------- tiles: canvases are reused, never left for the garbage collector ---------- */
@@ -181,7 +180,7 @@ function drawMover(R, s, L, t) { // lifts, carriages, springs and ledges about t
 }
 function drawWall(R) { drawTiles(R, 'M'); }
 function drawNear(R) { // the layer between skyline and ground
-  const A = R.art, z = cam.z; if (A.wall || !SETS[R.d.r]) return; g.save(); g.translate(view.w / 2 - cam.x * .82 * z, cam.p + (R.bot - cam.y) * .85 * z - 20 * z); g.scale(z, z);
+  const A = R.art, z = cam.z; if (A.inside || !SETS[R.d.r]) return; g.save(); g.translate(view.w / 2 - cam.x * .82 * z, cam.p + (R.bot - cam.y) * .85 * z - 20 * z); g.scale(z, z);
   const C = PAL, inside = R.reg.cave || R.reg.deepsea, c0 = mix(C.mid, C.sky1, inside ? .22 : .34), h = g.createLinearGradient(0, -640, 0, 60); h.addColorStop(0, css(mix(c0, C.mid, .3))); h.addColorStop(1, css(mix(c0, C.sky1, .45))); g.fillStyle = h; g.fill(A.par); g.restore();
 }
 function drawRoom(R) {

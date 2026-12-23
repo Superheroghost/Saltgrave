@@ -15,7 +15,8 @@ function tryHit(p, s) { // the player's blade against foes, breakable walls and 
     if (b.def.guard && guards(b, p, s)) continue;
     p.streak = (p.streak || 0) + 1; hurtFoe(b, d, poi, clamp(p.x + p.face * R * .68, b.x - b.bw, b.x + b.bw), p.y - 58, s.hv || s.fin); if (wep().on) afflict(b, wep().on); hook2(b); hook('hit', b);
   }
-  if (!S.arena) { if (s.hv || s.fin || p.state === 'heavy') for (const c of S.room.cracks) if (pw('weight') && live(c) && c.h >= c.w && x1 > c.x && x0 < c.x + c.w && p.y - hi < c.y + c.h && p.y - lo > c.y) breakWall(c); for (const o of S.room.objs) if (BRITTLE[o.k] && !o.gone && o.x > x0 - BRITTLE[o.k].w && o.x < x1 + BRITTLE[o.k].w && Math.abs(o.y - p.y) < 90) { o.gone = 1; const q = BRITTLE[o.k]; sfx(q.snd, q.vol, q.rate * rnd(.92, 1.1), o.x); emit(9, { x: o.x, y: o.y - 16, v: 240, c: 'ink' }); shatter(o, Math.sign(o.x - p.x) || p.face); getSalt((o.k === 'pot' ? 3 : 2) + S.tier * (o.k === 'pot' ? 2 : 1)); } }
+  if (!S.arena) { if (s.hv || s.fin || p.state === 'heavy') for (const c of S.room.cracks) if (pw('weight') && live(c) && c.h >= c.w && x1 > c.x && x0 < c.x + c.w && p.y - hi < c.y + c.h && p.y - lo > c.y) breakWall(c); for (const o of S.room.objs) if (BRITTLE[o.k] && !o.gone && o.x > x0 - BRITTLE[o.k].w && o.x < x1 + BRITTLE[o.k].w && Math.abs(o.y - p.y) < 90) { o.gone = 1; S.slain.add(`${S.room.id}:o${S.room.objs.indexOf(o)}`); const q = BRITTLE[o.k]; // stays broken until you rest, as foes stay dead
+ sfx(q.snd, q.vol, q.rate * rnd(.92, 1.1), o.x); emit(9, { x: o.x, y: o.y - 16, v: 240, c: 'ink' }); shatter(o, Math.sign(o.x - p.x) || p.face); getSalt((o.k === 'pot' ? 3 : 2) + S.tier * (o.k === 'pot' ? 2 : 1)); } }
 }
 const airK = () => { const L = MOVES[wep().f].light.flat().filter(s => s.dmg); return clamp(L.reduce((a, s) => a + s.dmg, 0) / L.length / 13, .8, 1.9); }; // heavier weapons fall harder
 const hook2 = b => { for (const c of owned()) if (CHARMS[c].on) afflict(b, CHARMS[c].on); };
