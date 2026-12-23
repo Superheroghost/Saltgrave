@@ -96,7 +96,7 @@ function tickPlayer(dt) {
   }
   const was = p.ground, vy0 = p.vy; p.vy = Math.min(1250, p.vy + (p.step?.dash ? 0 : 2150) * dt); p.plank = false; p.bump = false;
   if (!S.arena && !p.ground && S.room.ups.length && p.state !== 'hurt' && !p.step?.plunge && inUp(S.room, p)) { p.vy = Math.max(p.vy - 5400 * dt, -400); p.jumps = p.dashes = 0; p.float = .1; } p.sprung -= dt;
-  let mx = vx * dt; if (S.arena) for (const b of S.foes) if (b.state !== 'dead' && b.alpha > .3 && p.state !== 'roll' && p.state !== 'crit' && p.state !== 'art' && p.y > FLOOR - b.rig.H * .6 && b.y > FLOOR - 60) { const m = b.bw + 14, d = p.x - b.x; if (Math.abs(d) < m) mx += (Math.sign(d) || -b.face) * Math.min(m - Math.abs(d), 420 * dt); }
+  let mx = vx * dt; if (S.arena) for (const b of S.foes) if (b.state !== 'dead' && b.alpha > .3 && p.state !== 'roll' && p.state !== 'crit' && p.state !== 'art' && p.y > FLOOR - b.rig.H * .6 && b.y > FLOOR - 60) { const m = b.bw + 14, d = p.x - b.x; if (Math.abs(d) < m) { const s = Math.sign(d) || -b.face, over = m - Math.abs(d); if (s < 0 ? p.x < 60 + m * .5 : p.x > ARENA - 60 - m * .5) b.x = clamp(b.x - s * Math.min(over, 330 * dt), 40, ARENA - 40); else mx += s * Math.min(over, 420 * dt); } } // with the hero against the wall the lord gives ground, so a corner is never a cage
   moveBody(p, mx, p.vy * dt); if (p.bump) p.vy = Math.max(0, p.vy);
   if (p.ground && p.floor?.sp && vy0 > 60) { p.ground = false; p.vy = -1180; p.sprung = .6; p.jumps = p.dashes = 0; p.coyote = 0; p.floor.pop = 1; if (p.step?.plunge) { p.seq = p.step = null; p.state = 'free'; } sfx('spring', .5, 1, p.x); splash(p.x, 10, 300, p.y); }
   if (p.ground) {

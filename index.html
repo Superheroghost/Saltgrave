@@ -133,7 +133,7 @@ bindKeys();
 const PAD = { 0: 'jump', 1: 'roll', 2: 'light', 3: 'heavy', 4: 'parry', 5: 'heal', 6: 'item', 7: 'art', 8: 'map', 12: 'swap', 13: 'down', 14: 'left', 15: 'right' };
 const PAD_ACTS = [...new Set([...Object.values(PAD), 'up'])];
 const input = {
-  held: {}, buf: {}, src: {}, pad: false,
+  held: {}, buf: {}, src: {}, was: {}, pad: false,
   down(a, src = 'k') {
     const s = this.src[a] ??= new Set();
     if (!s.size) this.buf[a] = .2;
@@ -168,8 +168,9 @@ const input = {
     }
     let active = false;
     for (const a of PAD_ACTS) {
-      const on = this.src[a]?.has('p');
-      if (now[a] && !on) { this.down(a, 'p'); this.pad = true; active = true; } else if (!now[a] && on) this.up(a, 'p');
+      const on = this.src[a]?.has('p'), walk = a === 'left' || a === 'right' || a === 'down' || a === 'up', fresh = !this.was[a]; this.was[a] = !!now[a];
+      if (now[a] && !on && (fresh || walk)) { // a button still held from closing a menu does nothing until it is let go; a stick held over keeps walking
+        this.down(a, 'p'); this.pad = true; active = true; } else if (!now[a] && on) this.up(a, 'p');
     }
     if (active) audio.start();
     if (st && !this.start) { audio.start(); UI.toggle(); }
@@ -328,10 +329,12 @@ function runStep(e, dt) {
 function sampleTrail(e) {
   const J = solve(e.rig, e.pose), t = e.trail;
   if (e.step?.hit && !e.step.noTrail) { const k = .35; t.push([...toWorld(e, lerp(J.a.x, J.tx, k), lerp(J.a.y, J.ty, k)), ...toWorld(e, J.tx, J.ty)]); if (t.length > 16) t.shift(); } else if (t.length) t.splice(0, 2);
+  const m = e.def?.shed; if (m && e.step?.hit && (e.shedT = (e.shedT || 0) + 1) % 3 === 0) { const [x, y] = toWorld(e, J.tx, J.ty), [k, c, gr] = m; emit(1, { x, y, w: 14, h: 14, v: 150, g: gr, c: c, k, r: e.def.boss ? 8 : 5, r0: 4, l: .95, l0: .5 }); }
 }
 function drawTrail(e, c) {
-  const t = e.trail; if (t.length < 2) return;
-  for (let i = 1; i < t.length; i++) { const a = t[i - 1], b = t[i], q = i / t.length; g.globalAlpha = q * q * .85; poly([[lerp(a[2], a[0], q), lerp(a[3], a[1], q)], [a[2], a[3]], [b[2], b[3]], [lerp(b[2], b[0], q), lerp(b[3], b[1], q)]], c); }
+  const t = e.trail, n = t.length; if (n < 2) return;
+  for (let i = 1; i < n; i++) { const a = t[i - 1], b = t[i], q = i / n; g.globalAlpha = q * q * .8; poly([[lerp(a[2], a[0], q), lerp(a[3], a[1], q)], [a[2], a[3]], [b[2], b[3]], [lerp(b[2], b[0], q), lerp(b[3], b[1], q)]], c); }
+  g.lineCap = 'round'; g.strokeStyle = '#fff'; for (let i = Math.max(1, n - 9); i < n; i++) { const q = i / n; g.globalAlpha = q ** 3 * .9; g.lineWidth = (e.def?.boss ? 5 : 3) * q; g.beginPath(); g.moveTo(t[i - 1][2], t[i - 1][3]); g.lineTo(t[i][2], t[i][3]); g.stroke(); } // the edge itself is the brightest part of the sweep
   g.globalAlpha = 1;
 }
 
@@ -349,11 +352,16 @@ const splash = (x, n = 14, v = 420, y = FLOOR) => { if (!S.arena) { const [c, k,
 function tickFx(dt) {
   for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.t += dt; if (p.t > p.l) { fx.splice(i, 1); continue; } p.vy += p.gr * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (S.arena && p.k === 'dot' && p.y > FLOOR + 8 && p.vy > 0) p.t = p.l; }
 }
+const SHAPES = { // bits that turn as they fall, one unit across
+  leaf() { g.moveTo(-1.3, 0); g.quadraticCurveTo(0, -1, 1.3, 0); g.quadraticCurveTo(0, 1, -1.3, 0); }, page() { g.rect(-1, -1.25, 2, 2.5); }, shard() { g.moveTo(-1.1, .5); g.lineTo(.1, -1.3); g.lineTo(1, .8); }, coin() { g.arc(0, 0, 1, 0, TAU); },
+  star() { for (let i = 0; i < 8; i++) { const a = i * PI / 4, m = i % 2 ? .38 : 1.4; g.lineTo(Math.cos(a) * m, Math.sin(a) * m); } }, cog() { for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, m = i % 4 < 2 ? 1.2 : .84; g.lineTo(Math.cos(a) * m, Math.sin(a) * m); } }, chip() { g.rect(-1.5, -.45, 3, .9); },
+};
 function drawFx() {
   for (const p of fx) {
     const q = p.t / p.l, c = PAL[p.c] || PAL.bone;
     if (p.k === 'ring' || p.k === 'ripple') { g.strokeStyle = css(c, 1 - q); g.lineWidth = p.w * (1 - q) + .5; const r = p.r * (1 - (1 - q) ** 3); g.beginPath(); g.ellipse(p.x, p.y, r, p.k === 'ring' ? r : r * .16, 0, 0, TAU); g.stroke(); }
     else if (p.k === 'spark') line(p.x, p.y, p.x - p.vx * .035, p.y - p.vy * .035, p.r * (1 - q), css(c));
+    else if (SHAPES[p.k]) { const z = p.r * (1 - q * .55), a = p.x * .03 + p.t * (p.vx > 0 ? 7 : -7); g.save(); g.translate(p.x, p.y); g.rotate(a); g.scale(z, z * (p.k === 'shard' || p.k === 'cog' ? 1 : .45 + .55 * Math.abs(Math.cos(p.t * 9 + p.y)))); g.fillStyle = css(c); g.beginPath(); SHAPES[p.k](); g.fill(); g.restore(); }
     else { g.fillStyle = css(c); g.beginPath(); g.arc(p.x, p.y, p.r * (1 - q * .7), 0, TAU); g.fill(); }
   }
 }
@@ -957,7 +965,7 @@ function tickPlayer(dt) {
   }
   const was = p.ground, vy0 = p.vy; p.vy = Math.min(1250, p.vy + (p.step?.dash ? 0 : 2150) * dt); p.plank = false; p.bump = false;
   if (!S.arena && !p.ground && S.room.ups.length && p.state !== 'hurt' && !p.step?.plunge && inUp(S.room, p)) { p.vy = Math.max(p.vy - 5400 * dt, -400); p.jumps = p.dashes = 0; p.float = .1; } p.sprung -= dt;
-  let mx = vx * dt; if (S.arena) for (const b of S.foes) if (b.state !== 'dead' && b.alpha > .3 && p.state !== 'roll' && p.state !== 'crit' && p.state !== 'art' && p.y > FLOOR - b.rig.H * .6 && b.y > FLOOR - 60) { const m = b.bw + 14, d = p.x - b.x; if (Math.abs(d) < m) mx += (Math.sign(d) || -b.face) * Math.min(m - Math.abs(d), 420 * dt); }
+  let mx = vx * dt; if (S.arena) for (const b of S.foes) if (b.state !== 'dead' && b.alpha > .3 && p.state !== 'roll' && p.state !== 'crit' && p.state !== 'art' && p.y > FLOOR - b.rig.H * .6 && b.y > FLOOR - 60) { const m = b.bw + 14, d = p.x - b.x; if (Math.abs(d) < m) { const s = Math.sign(d) || -b.face, over = m - Math.abs(d); if (s < 0 ? p.x < 60 + m * .5 : p.x > ARENA - 60 - m * .5) b.x = clamp(b.x - s * Math.min(over, 330 * dt), 40, ARENA - 40); else mx += s * Math.min(over, 420 * dt); } } // with the hero against the wall the lord gives ground, so a corner is never a cage
   moveBody(p, mx, p.vy * dt); if (p.bump) p.vy = Math.max(0, p.vy);
   if (p.ground && p.floor?.sp && vy0 > 60) { p.ground = false; p.vy = -1180; p.sprung = .6; p.jumps = p.dashes = 0; p.coyote = 0; p.floor.pop = 1; if (p.step?.plunge) { p.seq = p.step = null; p.state = 'free'; } sfx('spring', .5, 1, p.x); splash(p.x, 10, 300, p.y); }
   if (p.ground) {
@@ -1040,7 +1048,7 @@ function hurtFoe(b, d, poi, x, y, big) {
   if (b.state === 'stag') d *= 1.2; if (b.def.armour && b.state !== 'stag' && b.state !== 'crit') d *= b.def.armour;
   d = Math.max(1, Math.round(d)); b.hp -= d; b.tally = (b.tallyT > 0 ? b.tally : 0) + d; b.tallyT = 1.6; b.flash = 1; b.aggro = true; b.seen = 6; gain(Math.min(9, d * .42 / (S.pf || 1)));
   stop(big ? .085 : .045); shake(big ? 6 : 2.5); struck(b, big, x);
-  emit(big ? 18 : 9, { x, y, a: p.face > 0 ? -.4 : PI + .4, sp: .8, v: big ? 620 : 420, c: 'acc', k: 'spark', g: 500, r: 5 }); emit(5, { x, y, a: p.face > 0 ? -.6 : PI + .6, sp: .7, v: 260, c: 'ink', r: 6 });
+  emit(big ? 18 : 9, { x, y, a: p.face > 0 ? -.4 : PI + .4, sp: .8, v: big ? 620 : 420, c: 'acc', k: 'spark', g: 500, r: 5 }); emit(5, { x, y, a: p.face > 0 ? -.6 : PI + .6, sp: .7, v: 260, c: 'ink', r: 6 }); { const q = CHIPS[b.def.stuff || (b.metal ? 'metal' : '')]; if (q) emit(big ? 8 : 4, { x, y, a: p.face > 0 ? -.7 : PI + .7, sp: .8, v: 340, k: q[0], c: q[1], r: 6, r0: 3, l: .8, l0: .4 }); }
   if (b.def.boss && b.phase === 1 && b.hp <= (b.second ? 0 : b.maxHp / 2)) return phaseTwo(b);
   if (b.hp <= 0) return b.def.boss ? killBoss(b) : killFoe(b);
   if (b.state !== 'stag' && b.state !== 'crit') { b.poise -= poi; b.poiseT = 3.5; if (b.poise <= 0) stagger(b); else if (b.def.light && b.state !== 'act') { b.vk = p.face * 160; b.wait = Math.max(b.wait, .25); } }
@@ -2106,6 +2114,11 @@ for (const m in STUFF) for (const k of STUFF[m].split(' ')) { if (FOES[k]) FOES[
 const MATTER = { metal: ['hit_metal', .5], wet: ['squelch', .5], bone: ['bone', .55] };
 const struck = (b, big, x) => { const m = b.def.stuff || (b.metal || b.def.metal ? 'metal' : 'flesh'), [k, v] = MATTER[m] || ['hit_' + m, .55]; sfx('hit', big ? .9 : m === 'flesh' ? .5 : .4, big ? .8 : 1.05, x); sfx(k, big ? v * 1.4 : v, big ? .85 : 1, x); };
 const felled = b => { const m = b.def.stuff || 'flesh'; sfx(m === 'flesh' || m === 'wet' ? 'fallen' : m === 'stone' ? 'crumble' : m === 'wood' || m === 'twig' ? 'smash' : m === 'glass' ? 'glasss' : m === 'metal' ? 'metal' : m === 'bone' ? 'bone' : m === 'shell' ? 'hit_shell' : 'hit_cloth', .6, .85, b.x); };
+/* What falls from a lord's blow, and what flies off a body when it is struck: [shape, colour, how fast it falls]. */
+const SHED = { verger: ['dot', 'fire', -60], threnody: ['dot', 'spray', 900], foreman: ['shard', 'bone', 900], halloran: ['shard', 'bone', 700], astronomer: ['star', 'acc', 40], gale: ['leaf', 'bone', 120], squall: ['shard', 'acc', 500], tallow: ['dot', 'bone', 900], left: ['chip', 'bone', 900], right: ['chip', 'bone', 900], archivist: ['page', 'bone', 160], ysolde: ['shard', 'bone', 260], crownless: ['leaf', 'acc', 220], rosewater: ['leaf', 'acc', 160], oarne: ['coin', 'acc', 900],
+  jubilee: ['page', 'acc', 260], sweep: ['dot', 'ink', -40], carillon: ['coin', 'acc', 800], madame: ['page', 'bone', 240], harvest: ['chip', 'acc', 420], shepherd: ['dot', 'bone', 120], barrow: ['shard', 'ink', 1100], tailor: ['chip', 'acc', 500], strings: ['page', 'acc', 260], right2: ['chip', 'bone', 700], polyp: ['coin', 'spray', -120], prompter: ['page', 'bone', 160], regulator: ['cog', 'acc', 800], minute: ['star', 'acc', 100], hour: ['cog', 'acc', 900], mirage: ['leaf', 'acc', 60], first: ['leaf', 'cloth', 200], osk: ['coin', 'acc', 900] };
+for (const k in SHED) if (BOSSES[k]) BOSSES[k].shed = SHED[k];
+const CHIPS = { shell: ['shard', 'acc'], stone: ['shard', 'dust'], wood: ['chip', 'dust'], cloth: ['leaf', 'cloth'], paper: ['page', 'bone'], glass: ['shard', 'bone'], twig: ['leaf', 'acc'], bone: ['chip', 'bone'], wet: ['dot', 'spray'], metal: ['spark', 'bone'] };
 </script>
 <script>
 'use strict';

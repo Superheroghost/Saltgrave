@@ -89,10 +89,12 @@ function runStep(e, dt) {
 function sampleTrail(e) {
   const J = solve(e.rig, e.pose), t = e.trail;
   if (e.step?.hit && !e.step.noTrail) { const k = .35; t.push([...toWorld(e, lerp(J.a.x, J.tx, k), lerp(J.a.y, J.ty, k)), ...toWorld(e, J.tx, J.ty)]); if (t.length > 16) t.shift(); } else if (t.length) t.splice(0, 2);
+  const m = e.def?.shed; if (m && e.step?.hit && (e.shedT = (e.shedT || 0) + 1) % 3 === 0) { const [x, y] = toWorld(e, J.tx, J.ty), [k, c, gr] = m; emit(1, { x, y, w: 14, h: 14, v: 150, g: gr, c: c, k, r: e.def.boss ? 8 : 5, r0: 4, l: .95, l0: .5 }); }
 }
 function drawTrail(e, c) {
-  const t = e.trail; if (t.length < 2) return;
-  for (let i = 1; i < t.length; i++) { const a = t[i - 1], b = t[i], q = i / t.length; g.globalAlpha = q * q * .85; poly([[lerp(a[2], a[0], q), lerp(a[3], a[1], q)], [a[2], a[3]], [b[2], b[3]], [lerp(b[2], b[0], q), lerp(b[3], b[1], q)]], c); }
+  const t = e.trail, n = t.length; if (n < 2) return;
+  for (let i = 1; i < n; i++) { const a = t[i - 1], b = t[i], q = i / n; g.globalAlpha = q * q * .8; poly([[lerp(a[2], a[0], q), lerp(a[3], a[1], q)], [a[2], a[3]], [b[2], b[3]], [lerp(b[2], b[0], q), lerp(b[3], b[1], q)]], c); }
+  g.lineCap = 'round'; g.strokeStyle = '#fff'; for (let i = Math.max(1, n - 9); i < n; i++) { const q = i / n; g.globalAlpha = q ** 3 * .9; g.lineWidth = (e.def?.boss ? 5 : 3) * q; g.beginPath(); g.moveTo(t[i - 1][2], t[i - 1][3]); g.lineTo(t[i][2], t[i][3]); g.stroke(); } // the edge itself is the brightest part of the sweep
   g.globalAlpha = 1;
 }
 
@@ -110,11 +112,16 @@ const splash = (x, n = 14, v = 420, y = FLOOR) => { if (!S.arena) { const [c, k,
 function tickFx(dt) {
   for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.t += dt; if (p.t > p.l) { fx.splice(i, 1); continue; } p.vy += p.gr * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (S.arena && p.k === 'dot' && p.y > FLOOR + 8 && p.vy > 0) p.t = p.l; }
 }
+const SHAPES = { // bits that turn as they fall, one unit across
+  leaf() { g.moveTo(-1.3, 0); g.quadraticCurveTo(0, -1, 1.3, 0); g.quadraticCurveTo(0, 1, -1.3, 0); }, page() { g.rect(-1, -1.25, 2, 2.5); }, shard() { g.moveTo(-1.1, .5); g.lineTo(.1, -1.3); g.lineTo(1, .8); }, coin() { g.arc(0, 0, 1, 0, TAU); },
+  star() { for (let i = 0; i < 8; i++) { const a = i * PI / 4, m = i % 2 ? .38 : 1.4; g.lineTo(Math.cos(a) * m, Math.sin(a) * m); } }, cog() { for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, m = i % 4 < 2 ? 1.2 : .84; g.lineTo(Math.cos(a) * m, Math.sin(a) * m); } }, chip() { g.rect(-1.5, -.45, 3, .9); },
+};
 function drawFx() {
   for (const p of fx) {
     const q = p.t / p.l, c = PAL[p.c] || PAL.bone;
     if (p.k === 'ring' || p.k === 'ripple') { g.strokeStyle = css(c, 1 - q); g.lineWidth = p.w * (1 - q) + .5; const r = p.r * (1 - (1 - q) ** 3); g.beginPath(); g.ellipse(p.x, p.y, r, p.k === 'ring' ? r : r * .16, 0, 0, TAU); g.stroke(); }
     else if (p.k === 'spark') line(p.x, p.y, p.x - p.vx * .035, p.y - p.vy * .035, p.r * (1 - q), css(c));
+    else if (SHAPES[p.k]) { const z = p.r * (1 - q * .55), a = p.x * .03 + p.t * (p.vx > 0 ? 7 : -7); g.save(); g.translate(p.x, p.y); g.rotate(a); g.scale(z, z * (p.k === 'shard' || p.k === 'cog' ? 1 : .45 + .55 * Math.abs(Math.cos(p.t * 9 + p.y)))); g.fillStyle = css(c); g.beginPath(); SHAPES[p.k](); g.fill(); g.restore(); }
     else { g.fillStyle = css(c); g.beginPath(); g.arc(p.x, p.y, p.r * (1 - q * .7), 0, TAU); g.fill(); }
   }
 }

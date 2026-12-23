@@ -20,7 +20,7 @@ bindKeys();
 const PAD = { 0: 'jump', 1: 'roll', 2: 'light', 3: 'heavy', 4: 'parry', 5: 'heal', 6: 'item', 7: 'art', 8: 'map', 12: 'swap', 13: 'down', 14: 'left', 15: 'right' };
 const PAD_ACTS = [...new Set([...Object.values(PAD), 'up'])];
 const input = {
-  held: {}, buf: {}, src: {}, pad: false,
+  held: {}, buf: {}, src: {}, was: {}, pad: false,
   down(a, src = 'k') {
     const s = this.src[a] ??= new Set();
     if (!s.size) this.buf[a] = .2;
@@ -55,8 +55,9 @@ const input = {
     }
     let active = false;
     for (const a of PAD_ACTS) {
-      const on = this.src[a]?.has('p');
-      if (now[a] && !on) { this.down(a, 'p'); this.pad = true; active = true; } else if (!now[a] && on) this.up(a, 'p');
+      const on = this.src[a]?.has('p'), walk = a === 'left' || a === 'right' || a === 'down' || a === 'up', fresh = !this.was[a]; this.was[a] = !!now[a];
+      if (now[a] && !on && (fresh || walk)) { // a button still held from closing a menu does nothing until it is let go; a stick held over keeps walking
+        this.down(a, 'p'); this.pad = true; active = true; } else if (!now[a] && on) this.up(a, 'p');
     }
     if (active) audio.start();
     if (st && !this.start) { audio.start(); UI.toggle(); }
