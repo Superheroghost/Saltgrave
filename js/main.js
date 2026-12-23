@@ -44,7 +44,7 @@ const canPass = e => !e.need || (e.need === 'seals' ? Object.keys(LORDS).filter(
 const HINT = { seals: 'Four seals hold this shut', morrow: 'Not while he holds the tide', ferry: 'The ferryman has not been paid', gate_cellar: 'Worked from the High Belfry', gate_storm: 'Worked from the Signal House', lung: 'Deep water. You would need to breathe it', weight: 'You could go through, if you were heavier', feather: 'Out of reach without a second jump', claw: 'You would need something to hold on with', step: 'Too far, without a step in the air' };
 function loadRoom(id, key, at) {
   const R = S.room = buildRoom(id), d = R.d, reg = d.r, boss = d.arena && !beat(d.arena) ? d.arena : null; ARENA = R.w; S.arena = !!d.arena; S.shots = []; S.motes = []; fx.length = 0; S.dark = S.gale = 0; S.pk = 0; S.boss = null; S.bosses = []; S.foes = []; S.wet = S.arena || R.reg.step === 'step'; S.step = S.arena ? 'step' : R.reg.step; S.clock = 0; S.hitsTaken = 0;
-  S.tier = boss ? LORDS[boss].t : TIERS[reg]; S.pf = TIER(S.tier); S.ngK = 1 + .45 * SV.ng; S.dmgIn = (1 + .085 * S.tier) * (1 + .22 * SV.ng); S.saltK = S.pf ** 1.4 * (1 + .5 * SV.ng);
+  S.tier = boss ? LORDS[boss].t : TIERS[reg]; S.pf = TIER(S.tier); const ng = Math.min(7, SV.ng), more = Math.max(0, ng - 1), once = Math.min(1, ng); S.ngK = 1 + .45 * once + .15 * more; S.dmgIn = (1 + .085 * S.tier) * (1 + .22 * once + .09 * more); S.saltK = S.pf ** 1.4 * (1 + .5 * ng); // the first new crossing is the big step; after the seventh it stops growing
   for (const p of R.planks) if (p.flag && SV.fl[p.flag]) p.y = p.y0 - 80;
   const e = key && R.exits[key], o = S.p, x = at ? at.x : e ? e.side === 'L' ? 60 : e.side === 'R' ? R.w - 60 : e.x : 180, y = at ? at.y : e ? e.y : (surface(R, x, hy(20))?.y ?? FLOOR), face = e ? e.side === 'R' ? -1 : 1 : 1;
   if (!o || o.state === 'dead') S.p = makePlayer(x, y); else { Object.assign(o, { x, y, vx: 0, vy: 0, state: 'free', seq: null, step: null, inv: .6 }); [...o.scarf, ...o.coat].forEach(r => r.fresh = true); } S.p.face = face; S.p.ground = true; S.p.safe = { x, y };
@@ -70,7 +70,7 @@ function killBoss(b) {
   for (const f of S.foes) if (f.state !== 'dead') { f.state = 'dead'; f.deadT = 0; } S.shots.length = 0; if (!S.hitsTaken) SV.fl.clean = 1; setMode('won');
 }
 function afterWin() { // what the fight leaves behind
-  const k = S.room.d.arena, L = LORDS[k]; SV.slainB[k] = 1; S.dark = S.gale = 0; getSalt(L.salt * (1 + .5 * SV.ng)); for (const c of L.give ? [L.give] : []) give(...c); if (L.art && !SV.arts.includes(L.art)) SV.arts.push(L.art); S.boss = null; S.bosses = []; S.foes = []; setMode('play'); checkFeats(); store();
+  const k = S.room.d.arena, L = LORDS[k]; SV.slainB[k] = 1; S.dark = S.gale = 0; getSalt(L.salt * (1 + .5 * Math.min(7, SV.ng))); for (const c of L.give ? [L.give] : []) give(...c); if (L.art && !SV.arts.includes(L.art)) SV.arts.push(L.art); S.boss = null; S.bosses = []; S.foes = []; setMode('play'); checkFeats(); store();
   const R = []; if (L.pow && !SV.pow[L.pow]) { SV.pow[L.pow] = 1; R.push(['power', POWERS[L.pow].n, POWERS[L.pow].d]); } if (L.seal) R.push(['seal', 'A seal of the Court', `${Object.keys(LORDS).filter(q => LORDS[q].seal && beat(q)).length} found. Four open the doors.`]); const [t, id] = L.give; R.push([t, t === 'wep' ? WEAPONS[id].n : CHARMS[id].n, t === 'wep' ? WEAPONS[id].d : CHARMS[id].d, id]); if (L.art) R.push(['art', ARTS[L.art].n, ARTS[L.art].d, L.art]); S.got = null; store();
   if (k === 'morrow') UI.ending1(); else if (k === 'moon') UI.ending2(); else UI.spoils(R);
 }
