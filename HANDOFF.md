@@ -19,6 +19,7 @@ Written 23 December 2026, brought up to date the same afternoon. Everything is o
 | Checked | Result |
 | --- | --- |
 | Solver over every room (`world.cjs`) | Every room, item and way reached; nothing stuck |
+| Real player repeating the solver's moves (`prove.sh`) | 72,502 of 72,983 (99.3%) after five rounds; in every round everything was still reachable without the missed moves. It never reaches zero misses, so it ends with code 2 |
 | Room layout (`rooms.cjs`) | A few known, looked-at leftovers; no foe waits at a door or a lamp except The Critic in `opera0` |
 | Lords fought by the bot (`lords.cjs`, 6 fights per skill, all 47) | A careful player wins 3 to 6 of 6, a careless one 0 to 4 of 6 for most |
 | Warnings (`fair.cjs`, `hazard.cjs`) | No blow, shot or hazard with under .27 s of warning, except follow-up blows inside a chain that one roll covers |
@@ -45,7 +46,7 @@ This matters more than anything below. Watch someone play the first hour without
 ### 3. Pictures
 - **Clothes for the characters.** (The owner stopped this step: ask first.) Many of the 37 people share the same hooded body. The plan was one hand-drawn outfit each: goggles and apron for Hale, a top hat of shells for Pell, map tubes for Marguerite, a flower crown for Nettle, a peaked cap for Edda, and so on. It needs one hook in `drawMan` (`js/foes.js`) that calls `L.hat` after `drawHead`; `L.fin` for the body already exists. The owner stopped this step, so **ask before doing it**.
 - **Lords still sharing a plain body:** Astronomer, Threnody, Halloran, Left and Right, Oarne, Sweep, Carillon, Strings, Minute, Mirage. Give each a drawing or finery of their own, as `js/stage.js` does for La Sommersa and the White Stag.
-- **More movement in the world.** Done: grass that parts, animals that flee, barrels, crates, jars, baskets, pumpkins and books that break. Left: hanging cloth that moves as you pass, water that splashes where you step.
+- **More movement in the world.** Done: grass that parts, animals that flee, barrels, crates, jars, baskets, pumpkins and books that break. Cloth moves as you pass, and footfalls throw up water, snow or leaves.
 - **Each region should have two or three rooms people remember.** Many rooms are good platforms with good props. Few have one big idea of their own.
 - **Menus and play display** were rebuilt (`js/hud.js`, `js/menus.js`). Left: put the person or place behind each keeper's screen, as the endings do.
 - **Attack effects** for the 24 newer lords mostly reuse the same shapes.

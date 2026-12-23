@@ -105,7 +105,8 @@ function emit(n, o) {
   }
 }
 const ring = (x, y, r, c = 'bone', l = .35, w = 6) => fx.push({ x, y, r, c, l, t: 0, k: 'ring', w, vx: 0, vy: 0, gr: 0 });
-const splash = (x, n = 14, v = 420, y = FLOOR) => { if (!S.arena) { emit(n * .6, { x, y: y - 3, a: -PI / 2, sp: 1.3, v: v * .5, v0: 20, w: 20, g: 500, c: 'dust', l: .6, r: 5 }); return; } emit(n, { x, y: FLOOR, a: -PI / 2, sp: .9, v, v0: 90, w: 26, c: 'spray', l: .75, r: 5 }); fx.push({ x, y: FLOOR + 2, r: 70 + n * 3, c: 'spray', l: .6, t: 0, k: 'ripple', w: 3, vx: 0, vy: 0, gr: 0 }); };
+const KICK = { squelch: ['spray', 1.5, 900], step: ['spray', 1.3, 900], snow: ['bone', 1, 260], leaf: ['fire', 1.1, 160], grass: ['dust', .8, 500] }; // what a footfall throws up: colour, how much, how fast it falls
+const splash = (x, n = 14, v = 420, y = FLOOR) => { if (!S.arena) { const [c, k, q] = KICK[S.step] || ['dust', 1, 500]; emit(n * .6 * k, { x, y: y - 3, a: -PI / 2, sp: 1.3, v: v * (q > 800 ? .75 : .5), v0: 20, w: 20, g: q, c, l: .6, r: q > 800 ? 3.6 : 5 }); return; } emit(n, { x, y: FLOOR, a: -PI / 2, sp: .9, v, v0: 90, w: 26, c: 'spray', l: .75, r: 5 }); fx.push({ x, y: FLOOR + 2, r: 70 + n * 3, c: 'spray', l: .6, t: 0, k: 'ripple', w: 3, vx: 0, vy: 0, gr: 0 }); };
 function tickFx(dt) {
   for (let i = fx.length - 1; i >= 0; i--) { const p = fx[i]; p.t += dt; if (p.t > p.l) { fx.splice(i, 1); continue; } p.vy += p.gr * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (S.arena && p.k === 'dot' && p.y > FLOOR + 8 && p.vy > 0) p.t = p.l; }
 }
