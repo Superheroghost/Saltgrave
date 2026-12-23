@@ -47,6 +47,7 @@ This matters more than anything below. Watch someone play the first hour without
 
 ### 3. Pictures
 - **Clothes for the characters** are done: `js/clothes.js` holds one hand-drawn outfit each, in four layers (behind, body, over the arm, hat), and what they hold. `node tests/folk.cjs` draws everyone with their portrait. Sister Ibb, Nettle and Wick keep the same clothes when you meet them again; Ansel and Tobit change.
+- **One great sight per region.** `js/vistas.js` draws something colossal behind one room in each of the 24 regions (a hand holding a lantern, a swinging bell, a whale, a wicker man), always moving a little; the camera draws back there. `VAT` places each so that no tower or roof hides its face. `node tests/vista.cjs [rooms] [tag]` photographs them. They add 2 to 25% to the drawing time of those rooms in software rendering; not measured on a real graphics card.
 - **Lords and foes are dressed.** `js/regalia.js` holds clothes and armour for 31 lords, `js/livery.js` for 49 common foes, in the same four layers as the characters. Foes are kept plainer than lords on purpose, so rank reads. `node tests/regalia.cjs` draws the lords, `node tests/regalia.cjs "" foes` the foes.
 - **More movement in the world.** Done: grass that parts, animals that flee, barrels, crates, jars, baskets, pumpkins and books that break. Cloth moves as you pass, and footfalls throw up water, snow or leaves.
 - **Each region should have two or three rooms people remember.** Many rooms are good platforms with good props. Few have one big idea of their own.

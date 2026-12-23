@@ -1,6 +1,6 @@
 // Packs fonts, Earshot sounds and scripts into one offline file: Saltgrave.html
 const fs = require('node:fs'), cp = require('node:child_process'), path = require('node:path'); process.chdir(__dirname);
-const files = ['core', 'rig', 'items', 'items2', 'world', 'room', 'player', 'combat', 'foes', 'foes2', 'bosses', 'bosses2', 'bosses3', 'voices', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'map8', 'map9', 'story', 'story2', 'story3', 'clothes', 'regalia', 'livery', 'scene', 'props2', 'stage', 'icons', 'paint', 'dress', 'life', 'main', 'hud', 'menus', 'ui', 'gallery'];
+const files = ['core', 'rig', 'items', 'items2', 'world', 'room', 'player', 'combat', 'foes', 'foes2', 'bosses', 'bosses2', 'bosses3', 'voices', 'map1', 'map2', 'map3', 'map4', 'map5', 'map6', 'map7', 'map8', 'map9', 'story', 'story2', 'story3', 'clothes', 'regalia', 'livery', 'scene', 'vistas', 'props2', 'stage', 'icons', 'paint', 'dress', 'life', 'main', 'hud', 'menus', 'ui', 'gallery'];
 if (!fs.existsSync('assets/sfx.js') || process.argv.includes('--sounds')) {
   const cues = {}, dirs = ['rendered', 'rendered2', 'rendered3', 'rendered4', 'rendered5', 'rendered6']; let base = 0;
   for (const d of dirs) { // six Earshot batches joined end to end; later batches replace stand-ins from earlier ones
