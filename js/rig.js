@@ -68,19 +68,22 @@ function sheet(ropes, c, notch = 10) {
 /* ---------- step sequences: both the player and the bosses run on these ----------
    d duration, p pose, k blend rate, v forward speed, hit [x0,x1,y0,y1], dmg, np unparryable,
    gl warning before the next step ('w' parry it, 'r' avoid it), tr turn to face, fn on start, up jump arc */
-function play(e, seq, name) { e.seq = seq; e.si = -1; e.act = name; e.trail.length = 0; return nextStep(e); }
+function play(e, seq, name) { e.seq = seq; e.si = -1; e.act = name; e.trail.length = 0; e.struck = false; return nextStep(e); }
 function nextStep(e) {
   const s = e.seq?.[++e.si];
   if (!s) { e.seq = e.step = e.act = null; return false; }
   e.step = s; e.st = 0; e.done = false; e.lit = false; e.fired = false; e.tok = (e.tok || 0) + 1; e.x0 = e.x; e.y0 = e.y;
+  if (e.def) { // a foe's blow is always announced, and the first of a string always leaves time to answer, however fast the foe has become
+    const n = e.seq[e.si + 1]; e.warn = s.gl || (n?.hit && !s.hit ? (n.np ? 'r' : 'w') : 0); if (s.hit) e.struck = true; e.pace = e.warn && n?.hit && !e.struck ? Math.min(e.spd || 1, s.d / .34) : 0;
+  }
   if (s.snd) sfx(s.snd, s.vol ?? .8, s.rate ?? 1, e.x);
   if (s.fn) s.fn(e);
   return true;
 }
 function runStep(e, dt) {
   const s = e.step; if (!s) return;
-  e.st += dt * (e.spd || 1);
-  if (s.gl && !e.lit && e.st >= s.d - .34) { e.lit = true; e.glint = { t: 0, kind: s.gl }; sfx('tell', s.gl === 'r' ? .55 : .3, s.gl === 'r' ? .8 : 1.5, e.x); }
+  const v = e.pace || e.spd || 1, w = e.def ? e.warn : s.gl; e.st += dt * v;
+  if (w && !e.lit && e.st >= s.d - .34 * Math.max(1, v)) { e.lit = true; e.glint = { t: 0, kind: w }; sfx('tell', w === 'r' ? .55 : .3, w === 'r' ? .8 : 1.5, e.x); }
   if (e.st >= s.d) nextStep(e);
 }
 function sampleTrail(e) {

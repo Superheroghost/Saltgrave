@@ -188,7 +188,7 @@ function tickFoe(b, dt0) {
     if (on) {
       if (!D.boss) { if (dist < (D.sight || 430) * 1.7 && Math.abs(p.y - b.y) < 260) b.seen = 5; if (b.seen < 0) { b.aggro = false; b.state = 'patrol'; } }
       const busy = S.bosses.length > 1 && S.bosses.some(q => q !== b && q.state === 'act' && b.phase + q.phase < 4);
-      b.wait -= dt * (p.state === 'heal' ? 2.2 : 1) * (b.phase === 2 ? 1.25 : 1) * (busy ? .3 : 1); if (dist > 20) b.face = Math.sign(dx);
+      b.wait -= dt * (p.state === 'heal' ? 1.6 : 1) * (b.phase === 2 ? 1.25 : 1) * (busy ? .3 : 1); if (dist > 20) b.face = Math.sign(dx);
       const near = D.near * (busy ? 1.7 : 1), gap = dist - near; if (Math.abs(gap) > 26 && !D.still) vx = Math.sign(dx) * Math.sign(gap) * D.speed * (gap < 0 ? .6 : 1);
       if (b.wait <= 0) { const lvl = D.fly || Math.abs(p.y - b.fy) < 190 || D.boss, n = lvl && chooseAttack(b); if (n) startAttack(n, b); else b.wait = .12; }
     }
