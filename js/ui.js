@@ -91,7 +91,23 @@ const touchUI = () => document.body.classList.contains('touch');
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
 addEventListener('touchstart', () => { if (!touchUI()) { document.body.classList.add('touch'); resize(); } }, { passive: true });
 for (const b of document.querySelectorAll('#touch button')) { const a = b.dataset.a; b.addEventListener('pointerdown', e => { e.preventDefault(); wake(); b.setPointerCapture?.(e.pointerId); input.down(a, 't'); b.classList.add('on'); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { input.up(a, 't'); b.classList.remove('on'); }); }
-function padMenu() { if (!UI.cur) return; for (const [a, d] of [['parry', -1], ['heal', 1]]) if (input.src[a]?.has('p') && input.take(a)) UI.page(d); for (const [a, d] of [['left', [-1, 0]], ['right', [1, 0]], ['down', [0, 1]], ['swap', [0, -1]]]) if (input.src[a]?.has('p') && input.take(a)) UI.nav(...d); if (input.src.jump?.has('p') && input.take('jump')) { wake(); input.clear(); document.activeElement?.click?.(); } else if (input.src.roll?.has('p') && input.take('roll')) UI.toggle(); }
+let padRep = 0, padDir = '';
+function padMenu(dt = 0) {
+  if (!UI.cur) { padDir = ''; padRep = 0; return; }
+  for (const [a, d] of [['parry', -1], ['heal', 1]]) if (input.src[a]?.has('p') && input.take(a)) UI.page(d);
+  let held = '';
+  for (const [a, d] of [['left', [-1, 0]], ['right', [1, 0]], ['down', [0, 1]], ['up', [0, -1]], ['swap', [0, -1]]]) {
+    if (input.src[a]?.has('p')) {
+      held = a;
+      if (input.take(a)) { UI.nav(...d); padDir = a; padRep = .35; }
+      else if (padDir === a && (padRep -= dt) <= 0) { UI.nav(...d); padRep = .12; }
+      break;
+    }
+  }
+  if (!held) { padDir = ''; padRep = 0; }
+  if (input.src.jump?.has('p') && input.take('jump')) { wake(); input.clear(); document.activeElement?.click?.(); }
+  else if (input.src.roll?.has('p') && input.take('roll')) UI.toggle();
+}
 function resize() {
   const W = innerWidth, H = innerHeight, tall = H > W * 1.05, dpr = Math.min(devicePixelRatio || 1, 2), h = tall ? Math.min(H * .52, W * .8) : H, asp = clamp(W / h, 1.25, 2.3); let cw = W, ch = W / asp; if (ch > h) { ch = h; cw = h * asp; }
   document.body.classList.toggle('tall', tall); canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px'; canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr); view.k = canvas.height / 720; view.pad = touchUI() ? Math.max(82, 74 / (ch / 720)) : 34; view.w = canvas.width / view.k; if (UI.cur === 'book' && UI.view === 'map') UI.map();
@@ -99,7 +115,7 @@ function resize() {
 addEventListener('resize', resize);
 let prev = 0, acc = 0, still = 0; const STEP = 1 / 120;
 function frame(now) {
-  const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; input.pollPad(); padMenu();
+  const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now; input.pollPad(); padMenu(dt);
   if (!S.paused && !window.__manual) { acc += dt; while (acc >= STEP) { simulate(STEP); acc -= STEP; if (S.paused) { acc = 0; break; } } }
   if (UI.cur !== 'book' || UI.view === 'lamp' || UI.view === 'level' || ++still % 8 === 0) render(); requestAnimationFrame(frame);
 }
