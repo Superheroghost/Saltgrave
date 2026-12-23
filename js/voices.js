@@ -20,3 +20,10 @@ for (const k in LORDVOICE) if (BOSSES[k]) BOSSES[k].cry = LORDVOICE[k];
 for (const k in FOEVOICE) if (FOES[k]) FOES[k].cry = [...FOEVOICE[k], .4];
 const cry = (b, v = 1, r = 1) => { const c = b.def.cry; if (c) sfx(c[0], c[2] * v * (b.def.boss ? .6 : .8), c[1] * r * rnd(.96, 1.04), b.x); return !!c; };
 let cryT = 0; const notice = b => { b.called = 1; if (S.time - cryT < .35 && S.time > cryT) return; cryT = S.time; cry(b); }; // a crowd that wakes together does not shout together
+/* What each body is made of, so a blade sounds different on a crab, a clerk and a candle. Anything not named here is flesh, or metal if it wears it. */
+const STUFF = { shell: 'crab hermit scorpion tickbug bellcrab pharos urchin turret', stone: 'statue standing slag barrow miner', wood: 'scarecrow puppet stump prop strings right2 wicker bobbin spinner sawmill sleigh', cloth: 'shade moth mothmaid seamstress weaver tailor mirage sunbleach nomad balloon dragon starling lost', paper: 'scribe archivist inkling',
+  glass: 'glazier saltwife bulbman jar ysolde moon bleached lantern', twig: 'bramble leafling picker harvest rose rosewater harpy', bone: 'bonekin marrowbat left right crowman', wet: 'jelly leech toad toadmother bogtoad bogman eel anemone puffer polyp nurse candle verger tallow drowner', metal: 'minute hour boiler regulator carillon' };
+for (const m in STUFF) for (const k of STUFF[m].split(' ')) { if (FOES[k]) FOES[k].stuff = m; if (BOSSES[k]) BOSSES[k].stuff = m; }
+const MATTER = { metal: ['hit_metal', .5], wet: ['squelch', .5], bone: ['bone', .55] };
+const struck = (b, big, x) => { const m = b.def.stuff || (b.metal || b.def.metal ? 'metal' : 'flesh'), [k, v] = MATTER[m] || ['hit_' + m, .55]; sfx('hit', big ? .9 : m === 'flesh' ? .5 : .4, big ? .8 : 1.05, x); sfx(k, big ? v * 1.4 : v, big ? .85 : 1, x); };
+const felled = b => { const m = b.def.stuff || 'flesh'; sfx(m === 'flesh' || m === 'wet' ? 'fallen' : m === 'stone' ? 'crumble' : m === 'wood' || m === 'twig' ? 'smash' : m === 'glass' ? 'glasss' : m === 'metal' ? 'metal' : m === 'bone' ? 'bone' : m === 'shell' ? 'hit_shell' : 'hit_cloth', .6, .85, b.x); };

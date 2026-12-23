@@ -33,7 +33,7 @@ function hurtFoe(b, d, poi, x, y, big) {
   const p = S.p; if (b.state === 'dead' || b.state === 'phase' || b.state === 'intro') return;
   if (b.state === 'stag') d *= 1.2; if (b.def.armour && b.state !== 'stag' && b.state !== 'crit') d *= b.def.armour;
   d = Math.max(1, Math.round(d)); b.hp -= d; b.tally = (b.tallyT > 0 ? b.tally : 0) + d; b.tallyT = 1.6; b.flash = 1; b.aggro = true; b.seen = 6; gain(Math.min(9, d * .42 / (S.pf || 1)));
-  stop(big ? .085 : .045); shake(big ? 6 : 2.5); sfx('hit', big ? 1 : .7, big ? .8 : 1.05, x); if (b.metal) sfx('hit_metal', .4, 1, x);
+  stop(big ? .085 : .045); shake(big ? 6 : 2.5); struck(b, big, x);
   emit(big ? 18 : 9, { x, y, a: p.face > 0 ? -.4 : PI + .4, sp: .8, v: big ? 620 : 420, c: 'acc', k: 'spark', g: 500, r: 5 }); emit(5, { x, y, a: p.face > 0 ? -.6 : PI + .6, sp: .7, v: 260, c: 'ink', r: 6 });
   if (b.def.boss && b.phase === 1 && b.hp <= (b.second ? 0 : b.maxHp / 2)) return phaseTwo(b);
   if (b.hp <= 0) return b.def.boss ? killBoss(b) : killFoe(b);
@@ -49,14 +49,14 @@ function critLand(p) {
 }
 function killFoe(b) {
   b.hp = 0; b.state = 'dead'; b.deadT = 0; b.seq = b.step = null; b.trail.length = 0; b.glint = null; hook('kill', b); S.kills++; b.def.die?.(b);
-  emit(22, { x: b.x, y: b.y - b.rig.H * .45, w: b.bw, h: b.rig.H * .3, v: 320, c: 'ink', r: 7, l: .8 }); sfx('hurt', .7, .6, b.x);
+  emit(22, { x: b.x, y: b.y - b.rig.H * .45, w: b.bw, h: b.rig.H * .3, v: 320, c: 'ink', r: 7, l: .8 }); felled(b);
   if (S.run === 'story') { S.slain.add(b.key); SV.beast[b.id] = (SV.beast[b.id] || 0) + 1; const n = Math.round(b.def.salt * S.saltK * (b.elite ? 4 : 1)); for (let i = 0; i < Math.min(14, 4 + n / 12); i++) S.motes.push({ x: b.x, y: b.y - 40, vx: rnd(-260, 260), vy: rnd(-420, -120), t: 0, n: 0 }); getSalt(n, true); if (b.elite) { const k = 'elite:' + b.key; if (!SV.fl[k]) { SV.fl[k] = 1; getOre(1); } } if (b.drop && !SV.fl[b.key]) { SV.fl[b.key] = 1; give(...b.drop); } else if (Math.random() < .05) give(pick(['knife', 'oil', 'bread']), 1, true); checkFeats(); }
 }
 function hitPlayer(d, np, sx, heavy, shot, src) {
   const p = S.p, B = src; if (S.mode !== 'fight' && S.mode !== 'play') return null;
   if (invulnerable(p)) { if ((p.step?.roll || p.step?.dash) && !p.dodged) { p.dodged = true; gain(7); hook('dodge'); emit(6, { x: p.x, y: p.y - 40, v: 160, c: 'bone', k: 'spark' }); } return 'dodge'; }
   if (p.step?.parry && !np && (sx - p.x) * p.face > -30) {
-    const x = p.x + p.face * 34, y = p.y - 62; sfx('parry', .85, 1, x); stop(.1); shake(5); ring(x, y, 90, 'bone', .3, 7); emit(18, { x, y, v: 620, c: 'bone', k: 'spark', r: 4, g: 700 });
+    const x = p.x + p.face * 34, y = p.y - 62; sfx('parry', .85, 1, x); if (!shot) sfx('clash', .35, 1.1, x); stop(.1); shake(5); ring(x, y, 90, 'bone', .3, 7); emit(18, { x, y, v: 620, c: 'bone', k: 'spark', r: 4, g: 700 });
     gain(15); p.seq = p.step = null; p.state = 'free'; p.inv = .22; S.parries++; SV.parries++; p.sta = Math.min(p.maxSta, p.sta + 12); hook('parry', shot ? null : B);
     if (!shot && B?.state === 'act') { B.poise -= 27 * (wep().parry || 1) * (B.def.boss ? 1 : 1.6); B.poiseT = 3.5; if (B.poise <= 0) stagger(B); else if (!B.seq.slice(B.si + 1).some(s => s.hit)) play(B, [{ d: .62, p: { ...B.def.stag, ln: -.3 }, k: 22, v: -110 }], 'recoil'); }
     return 'parry';

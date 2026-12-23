@@ -65,8 +65,9 @@ const input = {
 };
 
 /* ---------- sound effects (rendered with Earshot, packed by build.cjs) ---------- */
+const BLOWS = new Set(['hit', 'hit_metal', 'hurt', 'slam', 'break', 'parry', 'step', 'wood', 'snow', 'crit', 'smash', 'tell', 'thud', 'swing', 'heavy', 'boss_swing', 'roll', 'whip', 'gun', 'bow', 'anvil', 'glasss']);
 const audio = {
-  ctx: null, buf: null, vol: .8, mvol: 1, last: {},
+  ctx: null, buf: null, vol: .8, mvol: 1, last: {}, at: {},
   start() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return; }
     try {
@@ -80,12 +81,21 @@ const audio = {
       if (typeof SFX_DATA === 'string') {
         const bin = atob(SFX_DATA), u = new Uint8Array(bin.length);
         for (let i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i);
-        c.decodeAudioData(u.buffer).then(b => { this.buf = b; if (this.want) this.bed(this.want); }).catch(() => {});
+        c.decodeAudioData(u.buffer).then(b => { this.buf = b; this.trim(); if (this.want) this.bed(this.want); }).catch(() => {});
       }
     } catch { this.ctx = null; }
   },
   setVol(v) { this.vol = v; if (this.ctx) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, .03); },
   setMus(v) { this.mvol = v; if (this.ctx) this.mus.gain.setTargetAtTime(v * .5, this.ctx.currentTime, .03); },
+  /* Takes carry a little silence in front, from the recording and from the MP3 itself, and how much differs by browser. Start each on its first real sound; blows start closer still, on the crack of the hit. */
+  trim() {
+    const D = this.buf.getChannelData(0), r = this.buf.sampleRate, W = Math.round(r * .002);
+    for (const k in SFX_CUES) if (!/^(bed|waves|buzz|stone)/.test(k)) SFX_CUES[k] = SFX_CUES[k].map(([at, len]) => {
+      const s = Math.round(at * r), n = Math.ceil(Math.min(len, 1.2) * r / W), H = new Float32Array(n); let top = 0, lp = 0;
+      for (let i = 0; i < n; i++) { let q = 0; for (let j = 0; j < W; j++) { const v = D[s + i * W + j] || 0; lp += (v - lp) * .012; q += (v - lp) ** 2; } H[i] = q; if (q > top) top = q; }
+      const need = top * (BLOWS.has(k) ? .05 : .004); let i = 0; while (i < n && H[i] < need) i++; const cut = Math.max(0, i * W / r - .003); return [at + cut, len - cut];
+    });
+  },
   beds: {}, want: null, loops: {},
   loop(name, [at, len]) { // the last second is blended into the first, so the loop has no seam
     if (this.loops[name]) return this.loops[name]; const D = this.buf.getChannelData(0), r = this.buf.sampleRate, A = Math.ceil((at + .03) * r), N = Math.floor((len - .06) * r), F = Math.min(r, N >> 2), B = this.ctx.createBuffer(1, N - F, r), O = B.getChannelData(0);
@@ -100,15 +110,15 @@ const audio = {
 };
 function sfx(name, vol = 1, rate = 1, x) {
   if (!audio.buf || audio.ctx.state !== 'running') return;
-  const takes = SFX_CUES[name]; if (!takes) return;
+  const takes = SFX_CUES[name], c = audio.ctx, now = c.currentTime; if (!takes) return;
+  if (now - (audio.at[name] ?? -1) < .035) return; audio.at[name] = now; // three foes struck at once make one good hit, not a louder smear
   let i = Math.floor(Math.random() * takes.length);
   if (i === audio.last[name]) i = (i + 1) % takes.length;
   audio.last[name] = i;
-  const [at, len] = takes[i], c = audio.ctx, s = c.createBufferSource(), g = c.createGain();
-  s.buffer = audio.buf; s.playbackRate.value = rate * rnd(.95, 1.05); g.gain.value = vol;
-  let out = s.connect(g);
-  if (x !== undefined && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp((x - cam.x) / 900, -.7, .7); out = out.connect(p); }
-  out.connect(audio.fx); s.start(0, at, len);
+  const [at, len] = takes[i], s = c.createBufferSource(), g = c.createGain(); let out = s.connect(g);
+  s.buffer = audio.buf; s.playbackRate.value = rate * rnd(.95, 1.05);
+  if (x !== undefined) { const d = x - cam.x; vol *= clamp(1.35 - Math.abs(d) / 1500, .15, 1); if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(d / 900, -.7, .7); out = out.connect(p); } } // far things are quieter as well as to one side
+  g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(vol, now + .002); out.connect(audio.fx); s.start(0, at, len);
 }
 
 const music = { level: 0, play() {}, stop() {} };

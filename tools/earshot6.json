@@ -1,0 +1,251 @@
+{
+ "sounds": [
+  {
+   "name": "hit_flesh",
+   "want": "hit punch",
+   "sound": "hit/punch",
+   "n": 6
+  },
+  {
+   "name": "hit_wood",
+   "want": "hit wood",
+   "sound": "hit/wood",
+   "n": 5
+  },
+  {
+   "name": "hit_stone",
+   "want": "break rock",
+   "sound": "break/rock",
+   "n": 4,
+   "dur": 0.6
+  },
+  {
+   "name": "hit_shell",
+   "want": "knock hollow",
+   "sound": "knock/hollow",
+   "n": 4,
+   "events": 1
+  },
+  {
+   "name": "hit_glass",
+   "want": "glass knock",
+   "sound": "glass/knock",
+   "n": 4,
+   "events": 1
+  },
+  {
+   "name": "hit_cloth",
+   "want": "cloth tear",
+   "sound": "cloth/tear",
+   "n": 4
+  },
+  {
+   "name": "hit_paper",
+   "want": "paper rip",
+   "sound": "paper/rip",
+   "n": 4
+  },
+  {
+   "name": "hit_twig",
+   "want": "twigs snap",
+   "sound": "twigs/snap",
+   "n": 4,
+   "events": 1
+  },
+  {
+   "name": "clash",
+   "want": "clash sword",
+   "sound": "clash/sword",
+   "n": 4
+  },
+  {
+   "name": "fallen",
+   "want": "bag drop",
+   "sound": "bag/drop",
+   "n": 4
+  },
+  {
+   "name": "ui_open",
+   "want": "book open",
+   "sound": "book/open",
+   "n": 2
+  },
+  {
+   "name": "ui_shut",
+   "want": "book close",
+   "sound": "book/close",
+   "n": 2
+  },
+  {
+   "name": "ui_tab",
+   "want": "paper card",
+   "sound": "paper/card",
+   "n": 3
+  },
+  {
+   "name": "ui_buy",
+   "want": "coins handful",
+   "sound": "coins/handful",
+   "n": 3
+  },
+  {
+   "name": "ui_wear",
+   "want": "belt buckle",
+   "sound": "belt/buckle",
+   "n": 3
+  },
+  {
+   "name": "ui_deny",
+   "want": "error knock",
+   "sound": "error/knock",
+   "n": 1
+  },
+  {
+   "name": "ui_write",
+   "want": "pencil write",
+   "sound": "pencil/write",
+   "n": 2
+  },
+  {
+   "name": "beat",
+   "want": "heart beat",
+   "sound": "heart/beat",
+   "n": 3,
+   "events": 1
+  },
+  {
+   "name": "crackle",
+   "want": "fire small",
+   "sound": "fire/small",
+   "n": 2,
+   "dur": 3
+  },
+  {
+   "name": "horn",
+   "want": "ship_horn blast",
+   "sound": "ship_horn/blast",
+   "n": 2
+  },
+  {
+   "name": "groan",
+   "want": "swing heavy",
+   "sound": "swing/heavy",
+   "n": 3
+  },
+  {
+   "name": "sizzle",
+   "want": "water sizzle",
+   "sound": "water/sizzle",
+   "n": 2
+  },
+  {
+   "name": "popper",
+   "want": "party_popper pop",
+   "sound": "party_popper/pop",
+   "n": 3
+  },
+  {
+   "name": "clink",
+   "want": "glass clink",
+   "sound": "glass/clink",
+   "n": 4,
+   "events": 1
+  },
+  {
+   "name": "bubble",
+   "want": "bubble rise",
+   "sound": "bubble/rise",
+   "n": 4
+  },
+  {
+   "name": "donkey",
+   "want": "donkey bray",
+   "sound": "donkey/bray",
+   "n": 1
+  },
+  {
+   "name": "chuff",
+   "want": "steam_engine chuff",
+   "sound": "steam_engine/chuff",
+   "n": 2,
+   "dur": 3
+  },
+  {
+   "name": "ratchet",
+   "want": "ratchet wrench",
+   "sound": "ratchet/wrench",
+   "n": 2
+  },
+  {
+   "name": "typing",
+   "want": "typewriter key",
+   "sound": "typewriter/key",
+   "n": 2,
+   "events": 6
+  },
+  {
+   "name": "tapping",
+   "want": "hammer nail",
+   "sound": "hammer/nail",
+   "n": 2,
+   "events": 4
+  },
+  {
+   "name": "flag",
+   "want": "cloth flag",
+   "sound": "cloth/flag",
+   "n": 3
+  },
+  {
+   "name": "tick",
+   "want": "clock ticktock",
+   "sound": "clock/ticktock",
+   "n": 2,
+   "dur": 4
+  },
+  {
+   "name": "apple",
+   "want": "apple drop",
+   "sound": "apple/drop",
+   "n": 3
+  },
+  {
+   "name": "geese",
+   "want": "geese honk",
+   "sound": "geese/honk",
+   "n": 2
+  },
+  {
+   "name": "gavel",
+   "want": "gavel strike",
+   "sound": "gavel/strike",
+   "n": 2,
+   "events": 2
+  },
+  {
+   "name": "teeth",
+   "want": "teeth chatter",
+   "sound": "teeth/chatter",
+   "n": 2
+  },
+  {
+   "name": "rope",
+   "want": "bed creak",
+   "sound": "bed/creak",
+   "n": 3
+  },
+  {
+   "name": "stamp",
+   "want": "stamp press",
+   "sound": "stamp/press",
+   "n": 3
+  },
+  {
+   "name": "cheer",
+   "want": "applause audience",
+   "sound": "applause/audience",
+   "n": 1,
+   "dur": 4
+  }
+ ]
+}
