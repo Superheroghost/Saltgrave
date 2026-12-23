@@ -14,4 +14,4 @@ if (!fs.existsSync('assets/sfx.js') || process.argv.includes('--sounds')) {
 const face = (n, f, w) => `@font-face{font-family:"${n}";font-weight:${w};font-display:block;src:url(data:font/woff2;base64,${fs.readFileSync('assets/' + f).toString('base64')}) format("woff2")}`;
 const css = [['Grenze Gotisch', 'grenze.woff2', '100 900'], ['Alegreya Sans', 'alegreya-500.woff2', '400 500'], ['Alegreya Sans', 'alegreya-700.woff2', '600 800']].filter(f => fs.existsSync('assets/' + f[1])).map(f => face(...f)).join('\n');
 const js = ['assets/sfx.js', ...files.map(f => `js/${f}.js`)].map(f => `<script>\n${fs.readFileSync(f, 'utf8')}</script>`).join('\n');
-const out = fs.readFileSync('src.html', 'utf8').replace('/*FONTS*/', () => css).replace('<!--SCRIPTS-->', () => js); fs.writeFileSync('Saltgrave.html', out); console.log('Saltgrave.html', (out.length / 1024 | 0) + ' KB');
+const out = fs.readFileSync('src.html', 'utf8').replace('/*FONTS*/', () => css).replace('<!--SCRIPTS-->', () => js); fs.writeFileSync('Saltgrave.html', out); fs.writeFileSync('index.html', out); console.log('Saltgrave.html & index.html', (out.length / 1024 | 0) + ' KB');
