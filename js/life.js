@@ -11,7 +11,7 @@ function wakeLife(R) {
 /* ---------- things that break under the blade ---------- */
 const BRITTLE = { // w: half its width, n: pieces, c: their colours, s: their size, sq: square pieces (planks and pages) or round ones
   pot: { w: 14, n: 6, c: ['land', 'acc'], s: 9, snd: 'break', vol: .3, rate: 1.5 }, jars: { w: 34, n: 11, c: ['land', 'acc'], s: 12, snd: 'break', vol: .4, rate: 1.1 },
-  barrel: { w: 22, n: 9, c: ['land', 'land', 'dim'], s: 22, sq: 1, snd: 'wood', vol: .5, rate: 1.1 }, crate: { w: 32, n: 11, c: ['land', 'dim'], s: 24, sq: 1, snd: 'wood', vol: .5, rate: 1.3 },
+  barrel: { w: 22, n: 9, c: ['land', 'land', 'dim'], s: 22, sq: 1, snd: 'smash', vol: .5, rate: 1.1 }, crate: { w: 32, n: 11, c: ['land', 'dim'], s: 24, sq: 1, snd: 'smash', vol: .5, rate: 1.2 },
   basket: { w: 26, n: 9, c: ['land', 'acc', 'fire'], s: 10, snd: 'wood', vol: .4, rate: 1.6 }, pumpkin: { w: 26, n: 10, c: ['fire', 'acc'], s: 12, snd: 'break', vol: .3, rate: .8 }, books: { w: 26, n: 9, c: ['bone', 'acc', 'land'], s: 15, sq: 1, snd: 'wood', vol: .3, rate: 1.8 },
 };
 function shatter(o, dir) { const q = BRITTLE[o.k], R = S.room; R.bits ??= []; for (let i = 0; i < q.n; i++) R.bits.push({ x: o.x + rnd(-q.w, q.w) * .8, y: o.y - rnd(6, 40), fy: o.y, vx: dir * rnd(20, 260) + rnd(-90, 90), vy: -rnd(120, 420), a: rnd(0, TAU), va: rnd(-14, 14), w: q.s * rnd(.6, 1.2), h: q.sq ? rnd(4, 7) : q.s * rnd(.4, .7), c: pick(q.c), t: 0 }); if (R.bits.length > 90) R.bits.splice(0, R.bits.length - 90); }

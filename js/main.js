@@ -65,7 +65,7 @@ function playerDied() {
 }
 function killBoss(b) {
   b.hp = 0; b.state = 'dead'; b.deadT = 0; b.seq = b.step = null; b.trail.length = 0; b.glint = null; b.alpha = 1; b.y = Math.min(b.y, FLOOR); hook('kill', b);
-  sfx('phase', 1, .8); sfx('bell', .7, .42); splash(b.x, 50, 900); ring(b.x, b.y - 110, 900, 'bone', 1.4, 18); shake(20); S.flash = 1; stop(.25); S.slow = 1.5;
+  sfx('phase', 1, .8); sfx('bell', .7, .42); cry(b, .9, .7); splash(b.x, 50, 900); ring(b.x, b.y - 110, 900, 'bone', 1.4, 18); shake(20); S.flash = 1; stop(.25); S.slow = 1.5;
   const left = S.bosses.filter(q => q.state !== 'dead'); if (left.length) { left.forEach(q => { q.spd *= 1.12; if (q.phase === 1) phaseTwo(q); }); return; }
   for (const f of S.foes) if (f.state !== 'dead') { f.state = 'dead'; f.deadT = 0; } S.shots.length = 0; if (!S.hitsTaken) SV.fl.clean = 1; setMode('won');
 }
@@ -108,7 +108,7 @@ function simulate(dt) {
     if (!S.arena) p.x = clamp(p.x, -30, S.room.w + 30); if (p.y > S.room.bot + 700) { p.x = p.safe.x; p.y = p.safe.y; p.vy = 0; }
   }
   if (S.mode === 'fight') S.clock += dt;
-  if (S.mode === 'intro') { if (S.modeT > .5 && input.any()) S.modeT = 9; if (S.modeT > 2.3) { for (const b of S.bosses) { b.state = 'wait'; b.wait = .9; } setMode('fight'); input.clear(); } }
+  if (S.mode === 'intro') { if (S.modeT > .6 && !S.boss.called) { S.boss.called = 1; cry(S.boss); } if (S.modeT > .5 && input.any()) S.modeT = 9; if (S.modeT > 2.3) { for (const b of S.bosses) { b.state = 'wait'; b.wait = .9; } setMode('fight'); input.clear(); } }
   else if (S.mode === 'dead') { if (S.modeT > 3.4 || (S.modeT > 1.2 && input.any())) respawn(); }
   else if (S.mode === 'won' && S.modeT > 3.6) afterWin();
   const q = S.p, z0 = S.arena ? 0 : 1;

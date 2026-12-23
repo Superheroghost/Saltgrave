@@ -41,7 +41,7 @@ function hurtFoe(b, d, poi, x, y, big) {
 }
 function stagger(b) {
   b.state = 'stag'; b.stagT = b.def.boss ? 3.1 : 1.7; b.seq = b.step = null; b.trail.length = 0; b.poise = 0; b.glint = null; b.alpha = 1; S.shots = S.shots.filter(s => s.kind !== 'beam' || s.own !== b);
-  sfx('break', b.def.boss ? .8 : .4, .75); stop(.1); shake(b.def.boss ? 9 : 4); ring(b.x, b.y - b.rig.H * .5, b.def.boss ? 220 : 110, 'acc', .5, 9); emit(b.def.boss ? 26 : 10, { x: b.x, y: b.y - b.rig.H * .5, v: 520, c: 'bone', k: 'spark', r: 5 });
+  sfx('break', b.def.boss ? .8 : .4, .75); if (b.def.boss) cry(b, .6, 1.2); stop(.1); shake(b.def.boss ? 9 : 4); ring(b.x, b.y - b.rig.H * .5, b.def.boss ? 220 : 110, 'acc', .5, 9); emit(b.def.boss ? 26 : 10, { x: b.x, y: b.y - b.rig.H * .5, v: 520, c: 'bone', k: 'spark', r: 5 });
 }
 function critLand(p) {
   const b = p.victim; if (!b || b.state !== 'crit') return; b.state = 'wait'; b.wait = 1.15; b.poise = b.def.poise; const x = b.x - p.face * b.bw * .4; hook('crit');
@@ -169,6 +169,7 @@ function tickFoe(b, dt0) {
   const p = S.p, D = b.def, dt = dt0 * (b.cold > 0 ? .62 : 1), dx = p.x - b.x, dist = Math.abs(dx), low = !D.fly; let want = D.idle, k = 9, vx = 0, r = 0;
   b.shown += (Math.max(0, b.hp) - b.shown) * Math.min(1, dt * 2.6); b.tallyT -= dt; b.flash = Math.max(0, b.flash - dt * 7); b.poiseT -= dt; b.cold -= dt0; b.seen -= dt; if (b.poiseT < 0 && b.state !== 'stag') b.poise = Math.min(D.poise * (b.elite ? 1.6 : 1), b.poise + dt * 9);
   if (b.burn > 0 && b.state !== 'dead' && b.state !== 'phase') { b.burn -= dt; b.burnT = (b.burnT || 0) - dt; if (b.burnT < 0) { b.burnT = .5; const q = Math.max(1, Math.round(4 * power())); if (b.hp > q + 1 && !(D.boss && b.phase === 1 && b.hp - q <= (b.second ? 0 : b.maxHp / 2))) { b.hp -= q; b.tally = (b.tallyT > 0 ? b.tally : 0) + q; b.tallyT = 1; } } if (Math.random() < .3) emit(1, { x: b.x + rnd(-1, 1) * b.bw, y: b.y - rnd(b.rig.H * .8), a: -PI / 2, v: 120, g: -200, c: 'fire', r: 6 }); }
+  if (b.aggro && !b.called && !D.boss) notice(b);
   if (b.glint) { b.glint.t += dt; if (b.glint.t > .42) b.glint = null; }
   if (b.state === 'dead') { b.deadT = (b.deadT || 0) + dt; want = D.dead || D.stag; k = 5; if (D.boss) { b.y = Math.min(b.fy + 400, b.y + (S.modeT > .9 ? 95 * dt : 0)); if (Math.random() < .5) emit(1, { x: b.x + rnd(-1, 1) * b.bw, y: b.fy, a: -PI / 2, v: 220, c: 'spray' }); } else { if (D.fly) b.y = Math.min(b.fy, b.y + 500 * dt); b.alpha = clamp(1.6 - b.deadT * 1.6, 0, 1); } }
   else if (b.state === 'intro') want = D.intro || D.idle;
@@ -179,7 +180,7 @@ function tickFoe(b, dt0) {
   }
   else if (b.state === 'phase') {
     b.phT += dt; want = b.phT < .7 ? D.stag : D.roar || D.idle; k = 7; if (b.y < b.fy && low) b.y = Math.min(b.fy, b.y + 900 * dt);
-    if (b.phT > .8 && !b.roared) { b.roared = true; sfx('phase', 1); sfx('roar', .9, D.voice || .7); sfx('thunder', .8, 1.3); shake(18); S.flash = 1; ring(b.x, b.y - b.rig.H * .5, 700, 'bone', .9, 16); splash(b.x, 40, 800, b.fy); music.level = 2; if (b.second) b.hp = b.maxHp = b.second; D.onTwo?.(b); if (dist < 260) { p.vx = Math.sign(dx) * 500; if (p.state !== 'dead') { act(p, 'hurt', PL.hurt); p.inv = 1; } } }
+    if (b.phT > .8 && !b.roared) { b.roared = true; sfx('phase', 1); cry(b); sfx('roar', .45, D.voice || .7); sfx('thunder', .8, 1.3); shake(18); S.flash = 1; ring(b.x, b.y - b.rig.H * .5, 700, 'bone', .9, 16); splash(b.x, 40, 800, b.fy); music.level = 2; if (b.second) b.hp = b.maxHp = b.second; D.onTwo?.(b); if (dist < 260) { p.vx = Math.sign(dx) * 500; if (p.state !== 'dead') { act(p, 'hurt', PL.hurt); p.inv = 1; } } }
     if (b.phT > 2.1) { b.state = 'wait'; b.wait = .5; b.spd = DIFF[S.diff].s * 1.08; }
   } else if (b.state === 'stag' || b.state === 'crit') {
     want = { ...D.stag, ln: D.stag.ln + .04 * Math.sin(S.time * 5) }; k = 12; if (b.y < b.fy) b.y = Math.min(b.fy, b.y + 1100 * dt);

@@ -1,0 +1,181 @@
+{
+"sounds": [
+{
+"name": "v_frog",
+"want": "a frog croaking"
+},
+{
+"name": "v_horn",
+"want": "a train horn"
+},
+{
+"name": "v_howl",
+"want": "a wolf howling"
+},
+{
+"name": "v_neigh",
+"want": "a horse neighing"
+},
+{
+"name": "v_pig",
+"want": "a pig oinking"
+},
+{
+"name": "v_sheep",
+"want": "a sheep bleating"
+},
+{
+"name": "v_goat",
+"want": "a goat bleating"
+},
+{
+"name": "v_laugh",
+"want": "a person laughing"
+},
+{
+"name": "v_cough",
+"want": "a person coughing"
+},
+{
+"name": "v_sigh",
+"want": "a person sighing"
+},
+{
+"name": "v_gasp",
+"want": "a person gasping"
+},
+{
+"name": "v_scream",
+"want": "a person screaming"
+},
+{
+"name": "v_yawn",
+"want": "a person yawning"
+},
+{
+"name": "v_snake",
+"want": "a rattlesnake rattling"
+},
+{
+"name": "v_hiss",
+"want": "a cat hissing"
+},
+{
+"name": "v_elephant",
+"want": "an elephant trumpeting"
+},
+{
+"name": "v_monkey",
+"want": "a monkey screeching"
+},
+{
+"name": "v_gong",
+"want": "a gong hit"
+},
+{
+"name": "v_timpani",
+"want": "a timpani roll"
+},
+{
+"name": "v_heart",
+"want": "a heartbeat"
+},
+{
+"name": "v_kettle",
+"want": "a kettle boiling"
+},
+{
+"name": "v_bubbles",
+"want": "bubbles blown through a straw"
+},
+{
+"name": "v_creak",
+"want": "a door creaking"
+},
+{
+"name": "v_knuckle",
+"want": "knuckles cracking"
+},
+{
+"name": "v_paper",
+"want": "paper ripped"
+},
+{
+"name": "v_draw",
+"want": "a sword drawn"
+},
+{
+"name": "v_scissors",
+"want": "scissors cutting"
+},
+{
+"name": "v_owl",
+"want": "an owl hooting"
+},
+{
+"name": "v_duck",
+"want": "a duck quacking"
+},
+{
+"name": "v_boo",
+"want": "a crowd booing"
+},
+{
+"name": "v_cheer",
+"want": "a crowd cheering"
+},
+{
+"name": "v_reverse",
+"want": "a reverse cymbal"
+},
+{
+"name": "v_fire",
+"want": "a whoosh of fire"
+},
+{
+"name": "v_clock",
+"want": "a mechanical clock ticking"
+},
+{
+"name": "v_bikebell",
+"want": "a bicycle bell"
+},
+{
+"name": "v_whistle",
+"want": "a person whistling"
+},
+{
+"name": "v_squeak",
+"want": "a squeaky toy"
+},
+{
+"name": "v_flap",
+"want": "wings flapping"
+},
+{
+"name": "v_baby",
+"want": "a baby crying"
+},
+{
+"name": "v_bee",
+"want": "a bee buzzing"
+},
+{
+"name": "v_twig",
+"want": "twigs snapping"
+},
+{
+"name": "v_ice",
+"want": "ice cracking"
+},
+{
+"name": "v_chain",
+"want": "a chain rattling"
+},
+{
+"name": "smash",
+"want": "a wooden crate smashed to pieces",
+"n": 3
+}
+]
+}

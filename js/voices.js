@@ -1,0 +1,22 @@
+'use strict';
+/* Who sounds like what: [sound, speed, loudness]. Lords call at their entrance, their second wind, when they reel and when they fall; common foes once, when they notice the player. */
+const LORDVOICE = {
+  osk: ['v_gong', .8, .7], heron: ['v_duck', .45, .7], pharos: ['v_horn', .7, .6], morrow: ['v_timpani', .8, .8], verger: ['v_cough', .75, .8], toadmother: ['v_frog', .5, 1], threnody: ['v_whistle', .6, .7], foreman: ['v_yawn', .55, .9],
+  halloran: ['v_draw', .6, .9], cinder: ['v_howl', 1.1, .7], lantern: ['v_elephant', .45, .8], astronomer: ['v_reverse', 1.2, .7], gale: ['v_flap', .9, .9], squall: ['v_flap', 1.3, .9], tallow: ['v_sigh', .6, 1], left: ['v_knuckle', .6, 1], right: ['v_knuckle', .8, 1],
+  archivist: ['v_paper', .6, 1], whitestag: ['v_neigh', .65, .9], ysolde: ['v_howl', .7, .7], crownless: ['v_draw', .9, .9], rosewater: ['v_sigh', 1.1, 1], oarne: ['v_creak', .6, .9], first: ['v_gasp', .8, 1], moon: ['v_heart', .5, 1],
+  jubilee: ['v_laugh', .85, .8], sweep: ['v_cough', 1.15, .8], carillon: ['v_bikebell', .6, .6], madame: ['v_bikebell', .9, .6], harvest: ['v_twig', .6, 1], windfall: ['v_pig', .45, 1], wicker: ['v_fire', .55, 1], shepherd: ['v_sheep', .6, .9], barrow: ['v_timpani', .55, .9],
+  blackhare: ['v_hiss', .7, .9], spindle: ['v_snake', .8, .9], tailor: ['v_scissors', .7, 1], strings: ['v_creak', 1.3, .8], right2: ['v_creak', .9, .8], polyp: ['v_bubbles', .6, 1], nurse: ['v_baby', .6, .5], bellcrab: ['v_gong', 1.2, .6], diva: ['v_scream', 1.1, .5],
+  prompter: ['v_gasp', .6, 1], dragon: ['v_boo', .8, .8], regulator: ['v_clock', .5, 1], boiler: ['v_kettle', .7, .8], minute: ['v_clock', 1.4, 1], hour: ['v_clock', .7, 1], mirage: ['v_snake', .55, .9], duneworm: ['v_goat', .35, 1], bleached: ['v_reverse', .6, .9],
+};
+const FOEVOICE = {
+  pilgrim: ['v_sigh', .7], spear: ['v_draw', 1.2], acolyte: ['v_cough', .9], gull: ['v_duck', 1.4], crab: ['v_knuckle', 1.5], reeder: ['v_draw', 1.4], toad: ['v_frog', .7], archer: ['v_whistle', 1], leech: ['v_bubbles', 1.3], scribe: ['v_paper', 1.2], moth: ['v_flap', 1.8], sailor: ['v_yawn', .8], gunner: ['v_laugh', .8],
+  jelly: ['v_bubbles', 1.6], kelper: ['v_bubbles', .8], miner: ['v_cough', .7], hound: ['v_howl', 1.5], candle: ['v_fire', 1.4], harpy: ['v_ice', 1.4], starling: ['v_gasp', 1.1], duelist: ['v_draw', 1.6], widow: ['v_sigh', 1.2], stag: ['v_neigh', .9], bonekin: ['v_knuckle', 1], guard: ['v_draw', 1], knight: ['v_chain', .9], rose: ['v_twig', 1.5], shade: ['v_gasp', .6], eel: ['v_hiss', 1.2],
+  reveller: ['v_laugh', 1.1], lamplad: ['v_whistle', 1.3], watch: ['v_bikebell', 1.2], chimney: ['v_cough', 1.5], owl: ['v_owl', 1], picker: ['v_whistle', .8], scarecrow: ['v_twig', .9], boar: ['v_pig', .8], wasp: ['v_bee', 1.2], leafling: ['v_monkey', 1.4], wisp: ['v_sigh', 1.6], bogman: ['v_yawn', .6], piper: ['v_whistle', .7], hare: ['v_squeak', 1.3], crowman: ['crow', .7],
+  spinner: ['v_snake', 1.4], seamstress: ['v_scissors', 1.1], bobbin: ['v_squeak', .8], puppet: ['v_creak', 1.6], mothmaid: ['v_flap', 1.3], threadworm: ['v_hiss', 1.5], polypguard: ['v_bubbles', 1], puffer: ['v_bubbles', .7], hermit: ['v_knuckle', .8], chorus: ['v_scream', 1.4], tenor: ['v_yawn', 1.2], ballerina: ['v_duck', .9], usher: ['v_cough', 1.2], prop: ['v_boo', 1.4], critic: ['v_boo', 1],
+  clerk: ['v_clock', 1.1], turret: ['v_kettle', 1.4], diver: ['v_bubbles', .9], tickbug: ['v_clock', 1.8], nomad: ['v_goat', .8], sandray: ['v_flap', .7], sunbleach: ['v_sigh', .8], vulture: ['v_duck', .6], scorpion: ['v_snake', 1.2], bellrat: ['v_squeak', 1.7], ropewalker: ['v_laugh', 1.4], weaver: ['v_sigh', .9], bogtoad: ['v_frog', .9], keelhauler: ['v_chain', .8], stormcrow: ['crow', 1.1],
+  drowner: ['v_yawn', .7], saltwife: ['v_ice', 1], slag: ['v_fire', 1.7], siren: ['v_scream', 1.2], inkling: ['v_paper', 1.6], glazier: ['v_ice', 1.7], sleigh: ['v_howl', 1.3], marrowbat: ['v_squeak', 2], bramble: ['v_twig', 1.2], courtier: ['v_gasp', .9], lost: ['v_gasp', .7],
+};
+for (const k in LORDVOICE) if (BOSSES[k]) BOSSES[k].cry = LORDVOICE[k];
+for (const k in FOEVOICE) if (FOES[k]) FOES[k].cry = [...FOEVOICE[k], .4];
+const cry = (b, v = 1, r = 1) => { const c = b.def.cry; if (c) sfx(c[0], c[2] * v, c[1] * r * rnd(.96, 1.04), b.x); return !!c; };
+let cryT = 0; const notice = b => { b.called = 1; if (S.time - cryT < .35 && S.time > cryT) return; cryT = S.time; cry(b); }; // a crowd that wakes together does not shout together
