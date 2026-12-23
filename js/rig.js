@@ -121,7 +121,7 @@ function drawFx() {
     const q = p.t / p.l, c = PAL[p.c] || PAL.bone;
     if (p.k === 'ring' || p.k === 'ripple') { g.strokeStyle = css(c, 1 - q); g.lineWidth = p.w * (1 - q) + .5; const r = p.r * (1 - (1 - q) ** 3); g.beginPath(); g.ellipse(p.x, p.y, r, p.k === 'ring' ? r : r * .16, 0, 0, TAU); g.stroke(); }
     else if (p.k === 'spark') line(p.x, p.y, p.x - p.vx * .035, p.y - p.vy * .035, p.r * (1 - q), css(c));
-    else if (SHAPES[p.k]) { const z = p.r * (1 - q * .55), a = p.x * .03 + p.t * (p.vx > 0 ? 7 : -7); g.save(); g.translate(p.x, p.y); g.rotate(a); g.scale(z, z * (p.k === 'shard' || p.k === 'cog' ? 1 : .45 + .55 * Math.abs(Math.cos(p.t * 9 + p.y)))); g.fillStyle = css(c); g.beginPath(); SHAPES[p.k](); g.fill(); g.restore(); }
+    else if (SHAPES[p.k]) { const z = p.r * (1 - q * .55), a = p.x * .03 + p.t * (p.vx > 0 ? 7 : -7); g.save(); g.translate(p.x, p.y); g.rotate(a); g.scale(z, z * (p.k === 'shard' || p.k === 'cog' ? 1 : .45 + .55 * Math.abs(Math.cos(p.t * 9 + p.y)))); g.fillStyle = css(c); g.beginPath(); SHAPES[p.k](); g.closePath(); g.strokeStyle = css(PAL.ink, .85); g.lineWidth = .5; g.stroke(); g.fill(); g.restore(); }
     else { g.fillStyle = css(c); g.beginPath(); g.arc(p.x, p.y, p.r * (1 - q * .7), 0, TAU); g.fill(); }
   }
 }

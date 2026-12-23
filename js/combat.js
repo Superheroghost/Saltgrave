@@ -34,7 +34,7 @@ function hurtFoe(b, d, poi, x, y, big) {
   if (b.state === 'stag') d *= 1.2; if (b.def.armour && b.state !== 'stag' && b.state !== 'crit') d *= b.def.armour;
   d = Math.max(1, Math.round(d)); b.hp -= d; b.tally = (b.tallyT > 0 ? b.tally : 0) + d; b.tallyT = 1.6; b.flash = 1; b.aggro = true; b.seen = 6; gain(Math.min(9, d * .42 / (S.pf || 1)));
   stop(big ? .085 : .045); shake(big ? 6 : 2.5); struck(b, big, x);
-  emit(big ? 18 : 9, { x, y, a: p.face > 0 ? -.4 : PI + .4, sp: .8, v: big ? 620 : 420, c: 'acc', k: 'spark', g: 500, r: 5 }); emit(5, { x, y, a: p.face > 0 ? -.6 : PI + .6, sp: .7, v: 260, c: 'ink', r: 6 }); { const q = CHIPS[b.def.stuff || (b.metal ? 'metal' : '')]; if (q) emit(big ? 8 : 4, { x, y, a: p.face > 0 ? -.7 : PI + .7, sp: .8, v: 340, k: q[0], c: q[1], r: 6, r0: 3, l: .8, l0: .4 }); }
+  emit(big ? 18 : 9, { x, y, a: p.face > 0 ? -.4 : PI + .4, sp: .8, v: big ? 620 : 420, c: 'acc', k: 'spark', g: 500, r: 5 }); emit(5, { x, y, a: p.face > 0 ? -.6 : PI + .6, sp: .7, v: 260, c: 'ink', r: 6 }); { const q = CHIPS[b.def.stuff || (b.metal ? 'metal' : '')]; if (q) emit(big ? 9 : 5, { x: x - p.face * 6, y: y - 14, a: -PI / 2 - p.face * .35, sp: 1, v: big ? 620 : 480, v0: 240, k: q[0], c: q[1], g: 1250, r: b.def.boss ? 9 : 6.5, r0: 4.5, l: .95, l0: .6 }); }
   if (b.def.boss && b.phase === 1 && b.hp <= (b.second ? 0 : b.maxHp / 2)) return phaseTwo(b);
   if (b.hp <= 0) return b.def.boss ? killBoss(b) : killFoe(b);
   if (b.state !== 'stag' && b.state !== 'crit') { b.poise -= poi; b.poiseT = 3.5; if (b.poise <= 0) stagger(b); else if (b.def.light && b.state !== 'act') { b.vk = p.face * 160; b.wait = Math.max(b.wait, .25); } }

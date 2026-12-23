@@ -26,6 +26,8 @@ Written 23 December 2026, brought up to date the same afternoon. Everything is o
 | Warnings (`fair.cjs`, `hazard.cjs`) | No blow, shot or hazard with under .27 s of warning (`hazard.cjs` clean four times in a row), except follow-up blows inside a chain that one roll covers. Its fights are random, so **run it several times**: one clean run proves little |
 | Salt lost to a lord (`wake.cjs`), breakable things (`smash.cjs`), menus (`nav.cjs`, `ui.cjs`) | Pass |
 | Random player (`monkey.cjs`: any key or pretend gamepad, any room, sound on) | 128 rooms on the last build without a fault, 480 before it. Repeat a run with its seed |
+| Walking out of a corner past a lord (`corner.cjs`, both walls of 47 arenas) | 0 of 94 caged, out within .9 s. A lord gives way only between its blows. Win rates of all lords afterwards .86/.80/.51, before .86/.78/.53 |
+| Gamepad button held as a menu closes (`pad.cjs`) | 13 checks pass with a pretend pad; no real controller tried |
 | Attacks, weapons, arts, charms, saves, story, crown choice (`play.cjs`) | Pass |
 
 **Not proven:** no person has played it or listened to it. Everything about feel, fairness, pacing and beauty is judged from pictures and a bot.
