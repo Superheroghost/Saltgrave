@@ -115,7 +115,7 @@ const near2 = (x, y, r) => S.foes.filter(b => b.state !== 'dead' && Math.abs(b.x
 function drawShots() {
   const I = css(PAL.ink), A = css(PAL.acc), B = css(PAL.bone), t = S.time;
   for (const s of S.shots) {
-    if (s.t < 0) continue; const FLOOR = s.fy ?? 600;
+    if (s.t < 0) continue; const FLOOR = s.fy ?? 600; if (drawArm(s, FLOOR)) continue;
     if (s.kind === 'shock' || s.kind === 'tide' || s.kind === 'wall') {
       const d = Math.sign(s.vx), h = s.h * (s.kind === 'shock' ? .95 + .15 * Math.sin(t * 30) : 1) * Math.min(1, s.kind === 'tide' ? s.t * 8 : .25 + s.t * 2.8, (s.l - s.t) * 6), w = s.kind === 'shock' ? 34 : s.kind === 'wall' ? 70 : 90;
       for (const [k, c] of [[1, s.mine ? A : css(PAL.spray)], [.68, s.mine ? B : I]]) { g.fillStyle = c; g.beginPath(); g.moveTo(s.x - d * w * 1.5, FLOOR + 3); g.quadraticCurveTo(s.x - d * w * .2, FLOOR - h * .3 * k, s.x + d * w * .1, FLOOR - h * k); g.quadraticCurveTo(s.x + d * w * .75, FLOOR - h * .95 * k, s.x + d * w * .62, FLOOR - h * .55 * k); g.quadraticCurveTo(s.x + d * w * .2, FLOOR - h * .5 * k, s.x + d * w * .55, FLOOR + 3); g.fill(); }

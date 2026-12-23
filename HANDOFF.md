@@ -54,7 +54,7 @@ This matters more than anything below. Watch someone play the first hour without
 - **More movement in the world.** Done: grass that parts, animals that flee, barrels, crates, jars, baskets, pumpkins and books that break. Cloth moves as you pass, and footfalls throw up water, snow or leaves.
 - **Each region should have two or three rooms people remember.** Many rooms are good platforms with good props. Few have one big idea of their own.
 - **Menus and play display** were rebuilt (`js/hud.js`, `js/menus.js`). Each keeper's screen shows their portrait.
-- **Attack effects:** each lord sheds something of its own while swinging (`SHED` in `js/voices.js`: pages, petals, cogs, wax, coins), and a struck body chips into what it is made of (`CHIPS`). The shots of the 24 newer lords still mostly reuse the same shapes.
+- **Attack effects:** each lord sheds something of its own while swinging (`SHED` in `js/voices.js`: pages, petals, cogs, wax, coins), and a struck body chips into what it is made of (`CHIPS`). `js/arms.js` gives 36 lords shots of their own look (book towers, briars, pumpkins, candles): add a lord to `ARMS`. Only the look changes; position, size, timing and the warning ring stay in `js/combat.js`, and a pale halo keeps every shot readable on dark ground. `node tests/arms.cjs` photographs them all.
 - **Outside eyes.** Have a reviewer with no knowledge of the project score about eight fixed frames next to stills from the best 2D games, and fix the lowest score first.
 
 ### 4. Sound
