@@ -1,0 +1,6 @@
+// How far each room is from a lamp, in rooms walked and in tiles, and how far each lord's door is from one: node tests/lamps.cjs
+const fs = require('node:fs'), src = [1,2,3,4,5,6,7,8,9].map(i => fs.readFileSync(`${__dirname}/../js/map${i}.js`, 'utf8').replace("'use strict';", '')).join('\n'), ROOMS = new Function(src + ';return ROOMS')();
+const lamp = i => /\blamp@/.test(ROOMS[i].o), ex = {}; for (const i in ROOMS) ex[i] = [...(ROOMS[i].x || '').matchAll(/(\w+) ([LRD])([\d.,-]+) (\w+)\.(\w+)(?: !(\w+))?/g)].map(m => ({ to: m[4], need: m[6] }));
+const D = {}, W = {}; for (const i in ROOMS) if (lamp(i)) { D[i] = 0; W[i] = 0; } let q = Object.keys(D); while (q.length) { const n = []; for (const i of q) for (const e of ex[i]) if (ROOMS[e.to] && !(e.to in D)) { D[e.to] = D[i] + 1; n.push(e.to); } q = n; }
+const far = Object.keys(ROOMS).filter(i => D[i] >= 3); console.log('lamps', Object.keys(ROOMS).filter(lamp).length, 'rooms by distance', JSON.stringify(Object.values(D).reduce((a, d) => (a[d] = (a[d] || 0) + 1, a), {})));
+console.log('3 or more rooms from a lamp:', far.map(i => i + ':' + D[i]).join(' ') || 'none'); console.log('lords not next to a lamp:', Object.keys(ROOMS).filter(i => ROOMS[i].arena && D[i] > 1).map(i => `${ROOMS[i].arena}(${i}):${D[i]}`).join(' ') || 'none');

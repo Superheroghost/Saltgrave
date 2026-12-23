@@ -2944,18 +2944,6 @@ function drawLight() {
 }
 let vig = null, vigW = 0;
 function vignette() { if (!vig || vigW !== view.w) { vigW = view.w; vig = g.createRadialGradient(view.w / 2, 340, 260, view.w / 2, 360, view.w * .72); vig.addColorStop(0, 'rgba(10,3,8,0)'); vig.addColorStop(1, 'rgba(10,3,8,.46)'); } g.fillStyle = vig; g.fillRect(0, 0, view.w, 720); }
-function foreground(R) { // dark shapes that pass in front of the camera, low and high
-  const k = R.reg.tex, z = cam.z, D = 1.42, soft = SOFT.has(k), n0 = Math.floor((cam.x * D * z - view.w) / 560), n1 = n0 + Math.ceil(view.w * 2.4 / 560), dark = mix(PAL.land, [0, 0, 0], .45); g.save(); g.translate(view.w / 2 - cam.x * D * z, 0); g.fillStyle = css(dark, .95);
-  const base = clamp((R.bot - 60 - cam.y) * z * 1.3 + cam.p, 600, 1500);
-  for (let i = n0; i <= n1; i++) { const s = Math.abs(i * 7919 % 17), x = i * 560 + s * 17, P = new Path2D(); if (s % 3) {
-      if (soft) for (let q = 0; q < 11; q++) { const h = 60 + (q * 31 + s * 13) % 120, w = Math.sin(S.time * 1.1 + q + i) * 12, X = x + q * 19; P.moveTo(X, base + 200); P.quadraticCurveTo(X + 2, base + 90 - h * .4, X + w + (q - 5) * 9, base + 90 - h); P.quadraticCurveTo(X + 16, base + 90 - h * .3, X + 21, base + 200); }
-      else if (k === 'crystal' || k === 'glass' || k === 'snow') for (let q = 0; q < 4; q++) { const h = 60 + (q * 47 + s * 19) % 110; poly2(P, [x + q * 46, base + 200, x + q * 42 + 10, base + 80 - h, x + q * 46 + 56, base + 200]); }
-      else if (k === 'plank' || k === 'velvet' || k === 'thread' || k === 'gear') { P.rect(x, base - 20 - s * 5, 34, 400); P.rect(x + 150, base + 10 - s * 3, 34, 400); P.rect(x - 60, base + 50 - s * 3, 330, 20); }
-      else poly2(P, [x, base + 200, x + 14, base + 60 - s * 5, x + 80, base + 34 - s * 4, x + 170, base + 60 - s * 2, x + 230, base + 200]); }
-    if (s % 4 === 1 && !R.d.roof) { const X = x + 260, y = -60 - clamp((cam.y - R.top - 700) * .3, 0, 300); if (soft) for (let q = 0; q < 6; q++) { const l = 90 + (q * 37 + s * 11) % 140, w = Math.sin(S.time * .8 + q + i) * 14; P.moveTo(X + q * 26, y); P.quadraticCurveTo(X + q * 26 + w, y + l * .7, X + q * 26 + w * 1.6, y + l + 40); P.quadraticCurveTo(X + q * 26 + w + 12, y + l * .6, X + q * 26 + 12, y); } }
-    g.fill(P); }
-  g.restore();
-}
 </script>
 <script>
 'use strict';
@@ -3297,8 +3285,9 @@ function paintRoom(R) {
   /* behind: walls, trees, machines */
   const kit = SETS[R.d.r];
   if (kit && !R.d.arena) for (const [a, b, y] of tops) if (b - a > 120 && y > R.top + 60) for (let x = a + rr(0, 90); x < b - 60; x += rr(190, 420)) { const room = Math.min(up(x + 40, y, 700), up(x + 90, y, 700)), h = Math.min(room >= 700 ? rr(210, 470) : room * rr(.72, .98), 560); if (h < 110) continue; const P = new Path2D(), far = r() > .5; kit(P, r, x, y + 4, h); const c0 = far ? mix(midC, C.sky1, R.reg.cave || R.reg.deepsea ? .1 : .2) : midC; add(M, x - 160, y - h - 160, x + 330, y + 10, c => { const g2 = c.createLinearGradient(0, y - h, 0, y); g2.addColorStop(0, css(c0)); g2.addColorStop(1, css(mix(c0, C.sky1, .24))); c.fillStyle = g2; c.fill(P); }); if (far) M.unshift(M.pop()); }
+  backing(R, r, add, M, up, down, C, land, midC);
   // hanging things need something to hang from
-  for (const o of R.objs) if (has2(o.k, 'hang', 'cage', 'chain', 'banner', 'net', 'vine')) { const h = up(o.x, o.y - 6, 2200), roofed = h < 1300; if (o.k === 'vine') continue; if (roofed || o.k !== 'banner') { const T0 = roofed ? o.y - h : R.top - 200; add(M, o.x - 40, T0, o.x + 40, o.y, c => { c.strokeStyle = css(land); c.lineWidth = 3; c.setLineDash(o.k === 'chain' ? [11, 6] : [7, 4]); c.beginPath(); for (const e of has2(o.k, 'net', 'banner') ? [-20, 20] : [0]) { c.moveTo(o.x + e, T0); c.lineTo(o.x + e, o.y); } c.stroke(); c.setLineDash([]); }); } else { const d = down(o.x, o.y + 10); add(M, o.x - 44, o.y - 40, o.x + 44, o.y + d + 20, c => { c.fillStyle = css(land); c.fillRect(o.x - 34, o.y - 22, 8, d + 36); c.fillRect(o.x - 36, o.y - 4, 64, 6); c.beginPath(); c.arc(o.x - 30, o.y - 26, 8, 0, TAU); c.fill(); }); } }
+  for (const o of R.objs) if (has2(o.k, 'hang', 'cage', 'chain', 'banner', 'net', 'vine')) { const h = up(o.x, o.y - 6, 2200), roofed = h < 1300; if (o.k === 'vine') continue; const free = down(o.x - 58, o.y + 30, 900), side = 1; if (!roofed && o.k !== 'banner' && free < 900) { const P = new Path2D(); gibbet(P, o.x, o.y - 8, free + 38, side); add(M, o.x - 90, o.y - 60, o.x + 20, o.y + free + 60, c => { c.fillStyle = css(mix(land, C.mid, .22)); c.fill(P); }); } else if (roofed || o.k !== 'banner') { const T0 = roofed ? o.y - h : R.top - 200; add(M, o.x - 40, T0, o.x + 40, o.y, c => { c.strokeStyle = css(land); c.lineWidth = 3; c.setLineDash(o.k === 'chain' ? [11, 6] : [7, 4]); c.beginPath(); for (const e of has2(o.k, 'net', 'banner') ? [-20, 20] : [0]) { c.moveTo(o.x + e, T0); c.lineTo(o.x + e, o.y); } c.stroke(); c.setLineDash([]); }); } else { const d = down(o.x, o.y + 10); add(M, o.x - 44, o.y - 40, o.x + 44, o.y + d + 20, c => { c.fillStyle = css(land); c.fillRect(o.x - 34, o.y - 22, 8, d + 36); c.fillRect(o.x - 36, o.y - 4, 64, 6); c.beginPath(); c.arc(o.x - 30, o.y - 26, 8, 0, TAU); c.fill(); }); } }
 
   /* the ground */
   const body = new Path2D(); for (const s of R.solids) if (live(s) && !s.crack && !s.veil && !s.gate) body.rect(s.x, s.y, s.w, s.h);
@@ -3452,6 +3441,63 @@ let grain = null; function finish() { // the last pass over the picture, before 
 </script>
 <script>
 'use strict';
+// What stands behind doors, windows and hanging things, the frame at the edge of each room, and the blurred shapes nearest the camera.
+const DOORS = { shore: 'stone', bell: 'gothic', court: 'gothic', vesper: 'house', moor: 'stone', garden: 'stone', white: 'stone', wreck: 'wood', storm: 'wood', autumn: 'wood', warren: 'shaft', salt: 'rock', kiln: 'shaft', ink: 'shaft', loom: 'shaft', opera: 'shaft', gear: 'shaft', kelp: 'rock', coral: 'rock', deep: 'rock', frost: 'rock', glass: 'rock', bone: 'rock' };
+function backing(R, r, add, M, up, down, C, land, midC) { // every door leads into something, every window is in a wall, every bell hangs from a beam
+  const rr = (a, b) => a + r() * (b - a), kind = DOORS[R.d.r] || 'stone', inside = R.reg.cave || R.reg.deepsea, c0 = mix(midC, land, .42), c1 = mix(midC, C.sky1, inside ? .1 : .2), lit = css(mix(C.sun, C.acc, .35), .82), deepC = css(mix(c0, land, .5));
+  const paint = (P, x, y0, y1, extra, W = 190) => add(M, x - W, y0 - 90, x + W, y1 + 12, c => { const G = c.createLinearGradient(0, y0, 0, y1); G.addColorStop(0, css(c0)); G.addColorStop(1, css(mix(c0, c1, .55))); c.fillStyle = G; c.fill(P); extra?.(c); });
+  for (const o of R.objs) {
+    const x = o.x, y = o.y;
+    if (o.k === 'arch') {
+      const stands = down(x, y + 2, 60) < 30 && ![...R.planks].some(s => Math.abs(s.y - y) < 3 && x > s.x && x < s.x + s.w), drop = stands ? 0 : Math.min(1500, down(x, y + 24, 1500) + 30), base = y + drop, head = up(x, y - 30, 700) + 30, roofed = head < 520, P = new Path2D(), D = new Path2D(), L = new Path2D(), top = roofed ? y - head - 10 : y - rr(214, 262), w = rr(66, 78);
+      if (kind === 'wood') { // a shed, and a timber frame under it if it stands on a deck
+        const T0 = roofed ? top : y - 206; P.rect(x - w, T0, w * 2, y - T0 + 2); if (!roofed) poly2(P, [x - w - 22, T0 + 6, x - w * .5, T0 - 44, x + w + 26, T0 - 12, x + w + 26, T0 + 6]); for (let q = -w + 13; q < w - 4; q += 15) D.rect(x + q, T0 + 8, 2, y - T0 - 8); D.rect(x - w, y - 158, w * 2, 6);
+        if (drop > 40) for (const s of [-1, 1]) { P.rect(x + s * (w - 8) - 6, y, 12, drop + 8); for (let v = 30; v < drop - 40; v += 130) { P.rect(x - w + 4, y + v, w * 2 - 8, 7); if (s > 0) poly2(P, [x - w + 6, y + v + 7, x - w + 16, y + v + 7, x + w - 6, y + Math.min(drop, v + 124), x + w - 16, y + Math.min(drop, v + 124)]); } }
+        L.rect(x + w - 34, y - 140, 16, 20);
+      } else if (kind === 'rock') { // a stack of living rock with a way cut into it
+        const pts = []; const n = 7; for (let i = 0; i <= n; i++) { const v = i / n; pts.push(x - (w + 6) * (roofed ? 1 + .28 * Math.abs(v - .45) : .5 + .62 * Math.sqrt(1 - v)) - rr(0, 14), base - (base - top) * v); } for (let i = n; i >= 0; i--) { const v = i / n; pts.push(x + (w + 6) * (roofed ? 1 + .28 * Math.abs(v - .45) : .5 + .62 * Math.sqrt(1 - v)) + rr(0, 14), base - (base - top) * v); } if (!roofed) pts.splice(pts.length / 2, 0, x + rr(-16, 16), top - rr(26, 54)); poly2(P, pts); for (let i = 0; i < 9; i++) { const X = x + rr(-w * .8, w * .6), Y = rr(top + 30, base - 20); if (Math.abs(X - x) < 52 && Y > y - 170 && Y < y + 6) continue; poly2(D, [X, Y, X + rr(14, 40), Y - rr(2, 12), X + rr(20, 34), Y + rr(3, 9)]); }
+      } else {
+        P.rect(x - w, top, w * 2, base - top + 6); for (const s of [-1, 1]) P.rect(x + s * w - (s > 0 ? 0 : 12), top + 60, 12, base - top - 54); for (let v = y + 14; v < base - 20; v += 128) P.rect(x - w - 6, v, w * 2 + 12, 9); P.rect(x - w - 8, y - 168, w * 2 + 16, 9);
+        for (let v = top + 16, i = 0; v < base - 16; v += 24, i++) for (let q = -w + 8 + i % 2 * 13; q < w - 24; q += 36) { if (r() > .42 || (Math.abs(q + 10) < 62 && v > y - 176 && v < y + 4)) continue; D.rect(x + q, v, 24, 2.4); D.rect(x + q, v, 2.4, 13); }
+        if (!roofed) { if (kind === 'gothic') { poly2(P, [x - w - 9, top + 3, x, top - 96, x + w + 9, top + 3]); P.rect(x - 2, top - 126, 4, 34); P.rect(x - 9, top - 116, 18, 4); for (const s of [-1, 1]) { P.rect(x + s * w - 7, top - 34, 14, 40); poly2(P, [x + s * w - 10, top - 32, x + s * w, top - 62, x + s * w + 10, top - 32]); } } else if (kind === 'house') { poly2(P, [x - w - 16, top + 4, x - 6, top - 64, x + w + 16, top + 4]); P.rect(x + w * .4, top - 62, 15, 44); } else { for (let q = -w - 8, i = 0; q < w; q += 26, i++) if (r() > .22) P.rect(x + q, top - rr(12, 20), 17, 24); } }
+        for (let v = y + 44; v < base - 60; v += 128) { L.rect(x - 30, v, 13, 25); if (r() > .4) L.rect(x + 18, v, 13, 25); } if (y - top > 200 && !roofed) L.arc(x, top + 18, 7, 0, TAU); }
+      paint(P, x, top, base, c => { c.fillStyle = deepC; c.globalAlpha = .5; c.fill(D); c.globalAlpha = .7; c.fillStyle = lit; c.fill(L); c.globalAlpha = 1; });
+    } else if (o.k === 'window' && !(R.d.roof && !inside)) { // a stretch of ruined wall, taller than the glass
+      const P = new Path2D(), D = new Path2D(), w = rr(54, 72), h = Math.min(up(x, y - 20, 420) + 20, rr(178, 226)); poly2(P, [x - w - 18, y + 6, x - w - 6, y - h * .36, x - w, y - h * .72, x - w * .5, y - h * .8, x - w * .3, y - h, x + w * .34, y - h * .95, x + w * .62, y - h * .84, x + w, y - h * .86, x + w + 5, y - h * .4, x + w + 26, y + 6]); for (let v = y - h * .7, i = 0; v < y - 10; v += 23, i++) for (const q of [-w + 3 + i % 2 * 9, w - 24 - i % 2 * 9]) if (r() > .35) { D.rect(x + q, v, 20, 2.4); D.rect(x + q, v, 2.4, 12); }
+      paint(P, x, y - h, y, c => { c.fillStyle = deepC; c.globalAlpha = .5; c.fill(D); c.globalAlpha = 1; });
+    }
+  }
+}
+function gibbet(P, x, y, d, side, arm = 58) { // a post with an arm, for things that hang where there is no ceiling
+  const X = x - side * arm; P.rect(X - 5, y - 18, 10, d + 24); P.rect(Math.min(X, x) - 6, y - 14, arm + 12, 8); poly2(P, [X, y + 34, X + side * 40, y - 8, X + side * 32, y - 8, X, y + 24]); P.rect(X - 14, y + d - 8, 28, 12); P.moveTo(X + 8, y - 22); P.arc(X, y - 22, 8, 0, TAU);
+}
+
+/* ---------- the edge of the room: how far past it the camera may look, and the dark of the way out ---------- */
+const EDGE = 70;
+function drawEdges(R) {
+  const c = mix(PAL.land, [0, 0, 0], .35); for (const k in R.exits) { const e = R.exits[k]; if (e.side === 'D') continue; const L = e.side === 'L', x0 = L ? -EDGE - 60 : R.w + EDGE + 60, x1 = L ? 26 : R.w - 26; if (Math.abs((L ? 0 : R.w) - cam.x) > view.w) continue; const G = g.createLinearGradient(x0, 0, x1, 0); G.addColorStop(0, css(c, 1)); G.addColorStop(.5, css(c, .82)); G.addColorStop(1, css(c, 0)); g.fillStyle = G; g.fillRect(Math.min(x0, x1), e.y - 160, Math.abs(x1 - x0), 162);
+    if (e.need && !canPass(e)) { const x = L ? 6 : R.w - 6; for (let i = 0; i < 7; i++) line(x, e.y - 156 + i * 24 + Math.sin(S.time * 2 + i) * 2, x, e.y - 142 + i * 24, 4, css(PAL.acc, .5 + .3 * Math.sin(S.time * 3 + i))); disc(x, e.y - 74, 9 + Math.sin(S.time * 3), css(PAL.acc)); } }
+}
+
+/* ---------- shapes that pass in front of the camera, out of focus ---------- */
+const nc = document.createElement('canvas'), ng = nc.getContext('2d');
+function foreground(R) {
+  const q = 5, W = Math.ceil(view.w / q), H = 720 / q, k = R.reg.tex, z = cam.z, D = 1.42, soft = SOFT.has(k), n0 = Math.floor((cam.x * D * z - view.w) / 620), n1 = n0 + Math.ceil(view.w * 2.4 / 620), base = clamp((R.bot - 60 - cam.y) * z * 1.3 + cam.p, 600, 1500); if (base > 1000 && R.d.roof) return;
+  if (nc.width !== W || nc.height !== H) { nc.width = W; nc.height = H; } ng.setTransform(1, 0, 0, 1, 0, 0); ng.clearRect(0, 0, W, H); ng.setTransform(1 / q, 0, 0, 1 / q, 0, 0); ng.translate(view.w / 2 - cam.x * D * z, 0); const dark = css(mix(PAL.land, [0, 0, 0], .5)), keep = g; ng.fillStyle = ng.strokeStyle = dark; ng.lineCap = 'round'; let any = 0;
+  for (let i = n0; i <= n1; i++) { const s = Math.abs(i * 7919 % 17), x = i * 620 + s * 17, P = new Path2D(); if (s % 3 && base < 1000) { any = 1;
+      if (soft || k === 'moss') for (let e = 0; e < 13; e++) { const h = 70 + (e * 31 + s * 13) % 130, w = Math.sin(S.time * 1.1 + e + i) * 12, X = x + e * 21; P.moveTo(X, base + 200); P.quadraticCurveTo(X + 2, base + 90 - h * .4, X + w + (e - 6) * 11, base + 90 - h); P.quadraticCurveTo(X + 18, base + 90 - h * .3, X + 24, base + 200); }
+      else if (k === 'crystal' || k === 'glass' || k === 'snow') for (let e = 0; e < 4; e++) { const h = 60 + (e * 47 + s * 19) % 120; poly2(P, [x + e * 52, base + 200, x + e * 46 + (e - 1.5) * 16, base + 80 - h, x + e * 52 + 62, base + 200]); }
+      else if (k === 'bone' || k === 'abyss') for (let e = 0; e < 3; e++) { const X = x + e * 96, h = 120 + (e * 53 + s * 17) % 90, d = s % 2 ? 1 : -1; P.moveTo(X, base + 200); P.quadraticCurveTo(X + d * 80, base + 60 - h * .4, X - d * 10, base + 60 - h); P.quadraticCurveTo(X + d * 40, base + 60 - h * .3, X + d * 34, base + 200); }
+      else if (k === 'gear') { cog(P, x + 90, base + 110, 110 + s * 3, 12); }
+      else if (k === 'plank' || k === 'velvet' || k === 'thread' || k === 'slate') { for (let e = 0; e < 4; e++) P.rect(x + e * 90, base - 10 - (e * 37 + s * 5) % 40, 22, 400); P.rect(x - 50, base + 40, 390, 13); }
+      else { for (let e = 0; e < 5; e++) { const X = x + e * 58, h = 34 + (e * 41 + s * 23) % 74; poly2(P, [X - 40, base + 200, X - 30, base + 92 - h * .6, X - 4, base + 80 - h, X + 26, base + 88 - h * .7, X + 44, base + 200]); } } }
+    if (s % 4 === 1 && !R.d.roof && soft) { any = 1; const X = x + 300, y = -60 - clamp((cam.y - R.top - 700) * .3, 0, 300); for (let e = 0; e < 7; e++) { const l = 100 + (e * 37 + s * 11) % 150, w = Math.sin(S.time * .8 + e + i) * 14; P.moveTo(X + e * 28, y); P.quadraticCurveTo(X + e * 28 + w, y + l * .7, X + e * 28 + w * 1.6, y + l + 40); P.quadraticCurveTo(X + e * 28 + w + 14, y + l * .6, X + e * 28 + 14, y); } }
+    ng.fill(P); }
+  if (any) { g = keep; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; for (const [dx, dy] of [[-2.5, 0], [2.5, 0], [0, 2.5]]) { g.globalAlpha = .42; g.drawImage(nc, dx * 2, dy * 2, W * q, 720); } g.globalAlpha = 1; }
+}
+</script>
+<script>
+'use strict';
 // Saves, moving between rooms, the loop, camera and the picture on screen.
 const $ = id => document.getElementById(id), canvas = $('game');
 g = canvas.getContext('2d');
@@ -3540,7 +3586,7 @@ const usable = o => LABEL[o.k] && !(o.k === 'npc' && TALK[o.v[0]].when && !TALK[
 const CALLS = { shore: [['gull', .16, 1]], bell: [['bell', .1, .7], ['gull', .1, .9]], marsh: [['frog', .22, 1], ['frog', .16, .8], ['chirp', .12, 1]], wreck: [['gull', .16, .9], ['wood', .2, .6]], storm: [['thunder', .3, 1], ['chain', .12, .7]], warren: [['drip', .3, 1], ['drip', .2, .8]], salt: [['stone', .14, .7], ['pick', .1, .6]], kiln: [['anvil', .08, .6], ['stone', .14, .6]], kelp: [['drip', .16, .5]], ink: [['page', .2, .8], ['wood', .14, .7]], glass: [['ice', .12, 1.4], ['chirp', .08, 1.3]], frost: [['ice', .2, .8], ['ice', .14, .6]], bone: [['bone', .16, .7], ['gull', .1, .7]], garden: [['chirp', .2, 1], ['chirp', .14, 1.2]], court: [['stone', .12, .5], ['door', .08, .6]], deep: [['drip', .2, .4], ['bell', .08, .35]], vesper: [['crackle', .1, .8], ['laugh', .08, .8], ['bell', .06, 1.2], ['applause', .05, .7]], autumn: [['crow', .16, .9], ['leaf', .16, .8], ['wood', .1, .7]], moor: [['crow', .1, .6], ['chirp', .1, .7], ['stone', .08, .5]], loom: [['snip', .14, .8], ['wood', .12, .9], ['whip', .06, .6]], coral: [['drip', .14, .6], ['bell', .06, .6], ['splash', .06, .5]], opera: [['applause', .08, .6], ['laugh', .06, .6], ['wood', .12, .6], ['lift', .08, .7]], gear: [['metal', .16, .6], ['lift', .12, .8], ['anvil', .08, .7], ['cork', .1, .5]], white: [['sand', .14, .7], ['crow', .08, .5], ['stone', .08, .7]] };
 
 /* ---------- simulation ---------- */
-function camClamp(z) { if (S.arena) return; const R = S.room, h = view.w / 2 / z; cam.x = R.w < h * 2 ? R.w / 2 : clamp(cam.x, h, R.w - h); const lo = R.top + 440 / z, hi = R.bot + 40 - 280 / z; cam.y = lo > hi ? hi : clamp(cam.y, lo, hi); }
+function camClamp(z) { if (S.arena) return; const R = S.room, h = view.w / 2 / z; cam.x = R.w + EDGE * 2 < h * 2 ? R.w / 2 : clamp(cam.x, h - EDGE, R.w - h + EDGE); const lo = R.top + 440 / z, hi = R.bot + 40 - 280 / z; cam.y = lo > hi ? hi : clamp(cam.y, lo, hi); }
 function simulate(dt) {
   if (S.stop > 0) { S.stop -= dt; return; }
   if (S.slow > 0) { S.slow -= dt; dt *= .32; }
@@ -3555,8 +3601,8 @@ function simulate(dt) {
   if ((S.mode === 'play') && p.state !== 'dead') {
     let q = 62; for (const o of S.room.objs) { const d = Math.abs(o.x - p.x); if (o.k === 'item' && !SV.fl[o.f] && d < 30 && Math.abs(o.y - p.y) < 74) { give(...o.v); SV.fl[o.f] = 1; emit(18, { x: o.x, y: o.y - 24, v: 240, c: 'acc', g: 0 }); store(); } else if (o.k === 'wake' && !o.gone && d < 36 && Math.abs(o.y - p.y) < 90) { o.gone = 1; S.room.objs.splice(S.room.objs.indexOf(o), 1); SV.salt += SV.wake.n; toast(`${SV.wake.n} salt, given back`); SV.wake = null; sfx('salt', 1); sfx('heal', .4); store(); break; } else if (d < q && Math.abs(o.y - p.y) < 40 && usable(o)) { q = d; S.near = o; } }
     if (S.near && p.ground && p.state === 'free' && input.peek('down')) { input.take('down'); interact(S.near); } if (input.take('swap')) { const L = Object.keys(SV.bag).filter(k => SV.bag[k] > 0); if (L.length) { SV.quick = L[(L.indexOf(SV.quick) + 1) % L.length]; toast(USE[SV.quick].n); sfx('ui_move', .7); } } if (input.take('map')) UI.open('map'); if (input.take('bag')) UI.open('gear');
-    for (const k in S.room.exits) { const e = S.room.exits[k]; if (e.side === 'D') continue; const L = e.side === 'L'; if ((S.arena ? (L ? p.x <= 44 && input.held.left : p.x >= ARENA - 44 && input.held.right) : (L ? p.x < 8 : p.x > S.room.w - 8)) && p.y < e.y + 30 && p.y > e.y - 190) { if (canPass(e)) go(e.to, e.ek); else { p.x = L ? 30 : S.room.w - 30; if (msgT < 1) toast(HINT[e.need] || 'Closed'); } break; } }
-    if (!S.arena) p.x = clamp(p.x, 4, S.room.w - 4); if (p.y > S.room.bot + 700) { p.x = p.safe.x; p.y = p.safe.y; p.vy = 0; }
+    for (const k in S.room.exits) { const e = S.room.exits[k]; if (e.side === 'D') continue; const L = e.side === 'L'; if ((S.arena ? (L ? p.x <= 44 && input.held.left : p.x >= ARENA - 44 && input.held.right) : (L ? p.x < -14 : p.x > S.room.w + 14)) && p.y < e.y + 30 && p.y > e.y - 190) { if (canPass(e)) go(e.to, e.ek); else { p.x = L ? 30 : S.room.w - 30; if (msgT < 1) toast(HINT[e.need] || 'Closed'); } break; } }
+    if (!S.arena) p.x = clamp(p.x, -30, S.room.w + 30); if (p.y > S.room.bot + 700) { p.x = p.safe.x; p.y = p.safe.y; p.vy = 0; }
   }
   if (S.mode === 'fight') S.clock += dt;
   if (S.mode === 'intro') { if (S.modeT > .5 && input.any()) S.modeT = 9; if (S.modeT > 2.3) { for (const b of S.bosses) { b.state = 'wait'; b.wait = .9; } setMode('fight'); input.clear(); } }
@@ -3582,7 +3628,7 @@ function render() {
     if (REGIONS[reg].cave || REGIONS[reg].deepsea) { const q = g.createLinearGradient(0, FLOOR - 50, 0, 720); q.addColorStop(0, css(PAL.water, 0)); q.addColorStop(.32, css(PAL.water, .85)); q.addColorStop(1, css(mix(PAL.water, PAL.land, .5))); g.fillStyle = q; g.fillRect(0, FLOOR - 50, view.w, 200); }
     drawStage(S.room); reflect(drawActors); layer(1, () => { for (const [e, w] of [[S.p, 26], ...S.foes.map(b => [b, b.bw * 1.2])]) { const h = clamp(1 - (FLOOR - e.y) / 420, .25, 1); if (e.y > FLOOR + 30) continue; g.fillStyle = css(mix(PAL.water, S.inv ? [0, 0, 0] : PAL.ink, .6), .6 * h * (e.alpha ?? 1)); g.beginPath(); g.ellipse(e.x, FLOOR + 3, w * h, 5 * h, 0, 0, TAU); g.fill(); } drawRipples(S.time); });
     layer(1, () => { arenaDoors(); for (const o of S.room.objs) if (o.k === 'arch' || o.k === 'wake') drawObj(o, 0); drawActors(); drawFx(); S.foes.forEach(drawGlint); S.foes.forEach(critMark); });
-  } else { fog(.3, .2, 520); drawNear(S.room); fog(.7, .22, 600); layer(1, () => { drawWall(S.room); S.room.objs.forEach((o, i) => { if (o.k !== 'npc' && o.k !== 'item' && Math.abs(o.x - cam.x) < view.w * .75) drawObj(o, i); }); drawRoom(S.room); S.room.objs.forEach((o, i) => { if ((o.k === 'npc' || o.k === 'item') && Math.abs(o.x - cam.x) < view.w * .7) drawObj(o, i); }); drawActors(); drawFx(); for (const m of S.motes) { disc(m.x, m.y, 5, css(PAL.acc, .4)); disc(m.x, m.y, 2.6, css(PAL.bone)); } S.foes.forEach(drawGlint); S.foes.forEach(critMark); if (S.near) prompt(); }); }
+  } else { fog(.3, .2, 520); drawNear(S.room); fog(.7, .22, 600); layer(1, () => { drawWall(S.room); S.room.objs.forEach((o, i) => { if (o.k !== 'npc' && o.k !== 'item' && Math.abs(o.x - cam.x) < view.w * .75) drawObj(o, i); }); drawRoom(S.room); drawEdges(S.room); S.room.objs.forEach((o, i) => { if ((o.k === 'npc' || o.k === 'item') && Math.abs(o.x - cam.x) < view.w * .7) drawObj(o, i); }); drawActors(); drawFx(); for (const m of S.motes) { disc(m.x, m.y, 5, css(PAL.acc, .4)); disc(m.x, m.y, 2.6, css(PAL.bone)); } S.foes.forEach(drawGlint); S.foes.forEach(critMark); if (S.near) prompt(); }); }
   drawLight(); if (!S.room.art?.wall) drawWeather(S.time, 1); if (S.arena) stageFront(S.room); else foreground(S.room); vignette(); finish();
   if (S.red > 0) { const q = g.createRadialGradient(view.w / 2, 360, 260, view.w / 2, 360, view.w * .62); q.addColorStop(0, 'rgba(160,0,20,0)'); q.addColorStop(1, `rgba(150,0,18,${S.red * .55})`); g.fillStyle = q; g.fillRect(0, 0, view.w, 720); }
   if (S.flash > 0) { g.fillStyle = css(PAL.sun, S.flash * (S.calmFx ? .25 : .8)); g.fillRect(0, 0, view.w, 720); } hud(); fade();

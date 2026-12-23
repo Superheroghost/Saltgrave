@@ -85,15 +85,3 @@ function drawLight() {
 }
 let vig = null, vigW = 0;
 function vignette() { if (!vig || vigW !== view.w) { vigW = view.w; vig = g.createRadialGradient(view.w / 2, 340, 260, view.w / 2, 360, view.w * .72); vig.addColorStop(0, 'rgba(10,3,8,0)'); vig.addColorStop(1, 'rgba(10,3,8,.46)'); } g.fillStyle = vig; g.fillRect(0, 0, view.w, 720); }
-function foreground(R) { // dark shapes that pass in front of the camera, low and high
-  const k = R.reg.tex, z = cam.z, D = 1.42, soft = SOFT.has(k), n0 = Math.floor((cam.x * D * z - view.w) / 560), n1 = n0 + Math.ceil(view.w * 2.4 / 560), dark = mix(PAL.land, [0, 0, 0], .45); g.save(); g.translate(view.w / 2 - cam.x * D * z, 0); g.fillStyle = css(dark, .95);
-  const base = clamp((R.bot - 60 - cam.y) * z * 1.3 + cam.p, 600, 1500);
-  for (let i = n0; i <= n1; i++) { const s = Math.abs(i * 7919 % 17), x = i * 560 + s * 17, P = new Path2D(); if (s % 3) {
-      if (soft) for (let q = 0; q < 11; q++) { const h = 60 + (q * 31 + s * 13) % 120, w = Math.sin(S.time * 1.1 + q + i) * 12, X = x + q * 19; P.moveTo(X, base + 200); P.quadraticCurveTo(X + 2, base + 90 - h * .4, X + w + (q - 5) * 9, base + 90 - h); P.quadraticCurveTo(X + 16, base + 90 - h * .3, X + 21, base + 200); }
-      else if (k === 'crystal' || k === 'glass' || k === 'snow') for (let q = 0; q < 4; q++) { const h = 60 + (q * 47 + s * 19) % 110; poly2(P, [x + q * 46, base + 200, x + q * 42 + 10, base + 80 - h, x + q * 46 + 56, base + 200]); }
-      else if (k === 'plank' || k === 'velvet' || k === 'thread' || k === 'gear') { P.rect(x, base - 20 - s * 5, 34, 400); P.rect(x + 150, base + 10 - s * 3, 34, 400); P.rect(x - 60, base + 50 - s * 3, 330, 20); }
-      else poly2(P, [x, base + 200, x + 14, base + 60 - s * 5, x + 80, base + 34 - s * 4, x + 170, base + 60 - s * 2, x + 230, base + 200]); }
-    if (s % 4 === 1 && !R.d.roof) { const X = x + 260, y = -60 - clamp((cam.y - R.top - 700) * .3, 0, 300); if (soft) for (let q = 0; q < 6; q++) { const l = 90 + (q * 37 + s * 11) % 140, w = Math.sin(S.time * .8 + q + i) * 14; P.moveTo(X + q * 26, y); P.quadraticCurveTo(X + q * 26 + w, y + l * .7, X + q * 26 + w * 1.6, y + l + 40); P.quadraticCurveTo(X + q * 26 + w + 12, y + l * .6, X + q * 26 + 12, y); } }
-    g.fill(P); }
-  g.restore();
-}
