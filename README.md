@@ -25,6 +25,8 @@ Every key can be changed in Settings. A white star means the blow can be parried
 
 Three slots, saved in the browser as you play. **Save to file** (title screen or Settings) puts every slot in a `.json` file in your Downloads folder. **Load from file** brings it back on this computer or another one, and replaces what is in the three slots now.
 
+See `HANDOFF.md` for what is left to do.
+
 ## Changing it
 
 - `js/map1.js` to `map9.js`: every room, written by hand in tiles.
