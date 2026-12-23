@@ -23,7 +23,7 @@ function drawMan(b) {
   limb(J.hx, J.hy, 8 * w, J.nx, J.ny + 8 * u, 10 * w, I);
   if (L.robe) poly([[J.hx - 9 * w, J.hy - 8 * u], [J.hx + 9 * w, J.hy - 8 * u], [J.hx + 13 * w + sway * .4, J.hy + 34 * u], [J.hx + 4 * w, J.hy + 29 * u], [J.hx - 3 * w, J.hy + 36 * u], [J.hx - 14 * w + sway * .5, J.hy + 31 * u]], I);
   if (L.belt) line(J.hx - 8 * w, J.hy - 5 * u, J.hx + 9 * w, J.hy - 5 * u, 2.6 * u, col(L.belt)); if (L.ribs) for (let i = 0; i < 3; i++) line(J.hx + 1 * u + (J.nx - J.hx) * (.35 + i * .2), J.hy + (J.ny - J.hy) * (.35 + i * .2), J.hx + 9 * w + (J.nx - J.hx) * (.35 + i * .2), J.hy - 2 * u + (J.ny - J.hy) * (.35 + i * .2), 1.8 * u, B);
-  if (L.fin) L.fin(J, u, w, I, D, A, B, b); L.dress?.body?.(W);
+  L.dress?.body?.(W); if (L.fin) L.fin(J, u, w, I, D, A, B, b);
   switch (L.hold) {
     case 'spear': line(...at(-34), ...at(78), 3 * u, I); poly([at(98), at(78, 5), at(70), at(78, -5)], B); break;
     case 'axe': line(...at(-8), ...at(56), 3.6 * u, I); poly([at(58, 2), at(60, 24), at(44, 20), at(40, 2)], B); break;
