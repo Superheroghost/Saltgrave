@@ -1,6 +1,6 @@
-// Whole rooms in one picture, no camera limits: node tests/pano.cjs [region,region | room,room] [scale]. Writes tests/out/pano-REGION-N.jpg
+// Whole rooms in one picture, no camera limits: node tests/pano.cjs [region,region | room,room] [scale, .25 if left out]. Writes tests/out/pano-REGION-N.jpg
 const { chromium } = require('F:/ViperSafe Site/node_modules/playwright'), fs = require('node:fs');
-const want = (process.argv[2] || '').split(',').filter(Boolean), Z = +process.argv[3] || .34;
+const want = (process.argv[2] || '').split(',').filter(Boolean), Z = +process.argv[3] || .25;
 (async () => {
   const b = await chromium.launch(), open = async () => { const p = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: .5 }); p.on('pageerror', e => console.log('ERR', e.stack.slice(0, 300))); await p.goto('file:///F:/Test-Opus-5.6-Bossrush/Saltgrave.html'); await p.evaluate(() => { window.__nopause = window.__manual = true; UI.begin(0, NEW()); foreground = vignette = hud = () => {}; return document.fonts.ready; }); return p; };
   const pages = await Promise.all([1, 2, 3, 4, 5, 6].map(open)), ids = await pages[0].evaluate(w => Object.keys(ROOMS).filter(i => !ROOMS[i].arena && (!w.length || w.includes(i) || w.includes(ROOMS[i].r))), want), out = {}; let n = 0;
