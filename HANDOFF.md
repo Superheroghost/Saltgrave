@@ -20,9 +20,10 @@ Written 23 December 2026, brought up to date the same afternoon. Everything is o
 | --- | --- |
 | Solver over every room (`world.cjs`) | Every room, item and way reached; nothing stuck |
 | Real player repeating the solver's moves (`prove.sh`) | 72,502 of 72,983 (99.3%) after five rounds; in every round everything was still reachable without the missed moves. It never reaches zero misses, so it ends with code 2 |
-| Room layout (`rooms.cjs`) | A few known, looked-at leftovers; no foe waits at a door or a lamp except The Critic in `opera0` |
-| Lords fought by the bot (`lords.cjs`, 6 fights per skill, all 47) | A careful player wins 3 to 6 of 6, a careless one 0 to 4 of 6 for most |
-| Warnings (`fair.cjs`, `hazard.cjs`) | No blow, shot or hazard with under .27 s of warning, except follow-up blows inside a chain that one roll covers |
+| Room layout (`rooms.cjs`) | Clean. Seven rooms with a deliberate exception are listed in the test as `SEEN` |
+| Every room looked at as a picture (`pano.cjs`) | All 51 sheets; since then three indoor rooms were given roofs and seven floating blocks were given chains or legs |
+| Lords fought by the bot (`lords.cjs`, all 47, 8 fights per skill on this build; the Moon and the Last Caravan 16 after a last change) | A careful player wins most fights, a careless one usually half or fewer. Hardest for a careful player: Halloran, Carillon, Tailor and Tallow, about half. The Moon: 12, 11 and 7 of 16 for careful, middling and careless |
+| Warnings (`fair.cjs`, `hazard.cjs`) | No blow, shot or hazard with under .27 s of warning (`hazard.cjs` clean four times in a row), except follow-up blows inside a chain that one roll covers. Its fights are random, so **run it several times**: one clean run proves little |
 | Salt lost to a lord (`wake.cjs`), breakable things (`smash.cjs`), menus (`nav.cjs`, `ui.cjs`) | Pass |
 | Attacks, weapons, arts, charms, saves, story, crown choice (`play.cjs`) | Pass |
 
@@ -39,7 +40,7 @@ This matters more than anything below. Watch someone play the first hour without
 
 ### 2. Known faults and doubts
 - **Smoothness is not settled.** Headless Chromium alone costs 15 to 19 ms a frame here, so `perf.cjs`, `hitch.cjs` and `smooth.cjs` cannot show small losses. An old-against-new run was mixed: one test showed the new pictures costing a few ms more, a profile showed no difference. Measure on a real screen.
-- **New Game+** was far too easy (the careless bot won everything). Early regions now rise toward the late ones, the first crossing is the big step and growth stops at the seventh. At the seventh crossing (8 fights per skill) a careful player beats Crownless, Morrow and the Regulator 7 or 8 times and the Moon 3 times; a careless one almost never wins.
+- **New Game+** was far too easy (the careless bot won everything). Early regions now rise toward the late ones, the first crossing is the big step and growth stops at the seventh. At the seventh crossing (8 fights per skill) a careful player beat Crownless, Morrow and the Regulator 7 or 8 times and the Moon 3 times (before the Moon's last strengthening and before ground shocks were eased); a careless one almost never wins.
 - **75 hearts and the best damage charms** win nearly everything in the first game in under a minute. That is the reward for finding it all, but it has only been tried with one set of charms.
 - **The voices have not been heard by anyone.** They were made and levelled by number. Earshot's listening half needs its `listen` extra (torch, several GB), which is not installed.
 

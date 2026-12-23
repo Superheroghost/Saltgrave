@@ -199,5 +199,5 @@ Object.assign(LORDS, {
 });
 
 /* Last word on how hard each lord hits (m) and how long they last (h), from the bot's fights in tests/lords.cjs: a careful player should win most tries, a careless one should not. */
-const TUNE = { moon: [1.08, 1], toadmother: [.9, 1], tallow: [.9, 1], halloran: [.92, 1], tailor: [.93, 1], sweep: [.94, 1], diva: [1.24, 1.1], nurse: [1.25, 1], oarne: [1.16, 1.05], cinder: [1.05, 1], barrow: [1.2, 1], shepherd: [1.3, 1.12], archivist: [1.34, 1.12], astronomer: [1.28, 1.14], rosewater: [1.5, 1.14], regulator: [1.18, 1.08], prompter: [1.14, 1.05], minute: [1.06, 1.02], carillon: [1.18, 1.12], threnody: [1.12, 1.05], bleached: [1.05, .95], whitestag: [1, .92] };
+const TUNE = { moon: [1.24, 1.04], mirage: [1.14, 1.04], toadmother: [.9, 1], tallow: [.9, 1], halloran: [.92, 1], tailor: [.93, 1], sweep: [.94, 1], diva: [1.24, 1.1], nurse: [1.25, 1], oarne: [1.16, 1.05], cinder: [1.05, 1], barrow: [1.2, 1], shepherd: [1.3, 1.12], archivist: [1.34, 1.12], astronomer: [1.28, 1.14], rosewater: [1.5, 1.14], regulator: [1.18, 1.08], prompter: [1.14, 1.05], minute: [1.06, 1.02], carillon: [1.18, 1.12], threnody: [1.12, 1.05], bleached: [1.05, .95], whitestag: [1, .92] };
 for (const k in TUNE) { const L = LORDS[k]; L.m = (L.m || 1) * TUNE[k][0]; L.h = (L.h || 1) * TUNE[k][1]; }
